@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Powerbuilding Street</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Powerbuilding">
+<meta name="theme-color" content="#0C0D10">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday gym tool, fast to use between two sets
+   IDEA a lifting logbook app like the ones he already uses: dark, set rows you tick off
+   PICTURE the block grid, 3 rotations x 5 sessions filling up cell by cell, then the live session itself
+   COLOUR near-black ground, graphite surfaces, electric blue for actions and main lifts, green for done sets
+   TYPE Barlow Condensed for titles and numbers + Barlow for text
+   LAYOUT one phone column (max 560px, wider for the programme view) with a bottom tab bar */
+:root{color-scheme:dark;--bg:#0C0D10;--s1:#16181D;--s2:#1F2229;--line:#2B2F37;--ink:#F3F4F6;--mute:#8E95A1;--blue:#3D8BFD;--blue2:#2563EB;--green:#22C55E;--red:#F05252;--amber:#F5B651}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--s2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;width:100%}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.pg{max-width:560px;margin:0 auto;padding:16px 16px 116px}
+.pg.wide{max-width:1100px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin:6px 0 16px}
+h1{font:700 34px/1.05 'Barlow Condensed',Barlow,sans-serif;letter-spacing:-.01em;margin:0}
+h2{font:700 24px/1.1 'Barlow Condensed',Barlow,sans-serif;margin:0}
+h3{font:700 18px/1.2 Barlow,sans-serif;margin:0;color:var(--blue)}
+.meta{color:var(--mute);margin:0 0 2px;font-size:15px}
+.sub{color:var(--mute);font-size:14px;margin:4px 0 0}
+.sync{font-size:13px;padding:5px 10px;border-radius:99px;background:var(--s2);color:var(--mute);white-space:nowrap}
+.sync.cloud{color:var(--green)}
+.card{background:var(--s1);border-radius:16px;padding:16px;margin:0 0 12px}
+.k{color:var(--blue);font-weight:600;font-size:14px;margin:0 0 4px}
+.btn{display:block;width:100%;min-height:50px;margin-top:14px;border-radius:12px;background:var(--blue);color:#fff;font-weight:700;font-size:17px}
+.btn:active{background:var(--blue2)}
+.btn.sm{width:auto;display:inline-block;min-height:44px;padding:0 16px;margin-top:10px;font-size:15px}
+.ghost{background:var(--s2);border-radius:10px;min-height:44px;padding:0 14px;font-weight:600}
+.link{display:block;width:100%;min-height:44px;color:var(--blue);font-weight:600;margin-top:6px}
+.danger{color:var(--red);background:var(--s2);border-radius:10px;min-height:44px;padding:0 14px;font-weight:600}
+.wide-b{display:block;width:100%;margin-top:10px}
+.mains{list-style:none;padding:0;margin:12px 0 0}
+.mains li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:15px}
+.mains b{font-weight:600;white-space:nowrap}
+.grid{background:var(--s1);border-radius:16px;padding:14px 14px 12px;margin:0 0 12px}
+.gh,.gr{display:grid;grid-template-columns:54px repeat(5,minmax(0,1fr));gap:6px;align-items:center}
+.gh span{font-size:13px;color:var(--mute);text-align:center}
+.gr{margin-top:6px}
+.rl{font-size:14px;color:var(--mute);font-weight:600}
+.c{display:block;height:32px;border-radius:8px;background:var(--s2)}
+.c.f{background:var(--blue)}
+.c.sk{background:repeating-linear-gradient(135deg,var(--s2) 0 6px,#30353F 6px 12px)}
+.c.cur{box-shadow:inset 0 0 0 2px var(--blue);animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:inset 0 0 0 2px var(--blue),0 0 0 4px rgba(61,139,253,.22)}}
+.mx3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 12px}
+.mx3 button,.mx3 div{background:var(--s1);border-radius:14px;padding:12px;text-align:left;min-height:64px}
+.mx3 small{display:block;color:var(--mute);font-size:13px}
+.mx3 b{font:700 26px/1.1 'Barlow Condensed',sans-serif}
+.warn{color:var(--amber)}
+.good{color:var(--green)}
+.inl{display:flex;gap:8px;align-items:center;margin-top:12px}
+.inl input{flex:1}
+.inl .btn.sm{margin-top:0}
+.wh{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;padding:10px 12px;background:rgba(12,13,16,.95);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.wh .wt{flex:1}
+.wh h1{font-size:26px}
+.wh p{margin:0;color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums}
+.icon{width:44px;height:44px;display:grid;place-items:center;color:var(--blue);flex:none}
+.ex{background:var(--s1);border-radius:16px;padding:12px 10px 12px;margin:0 0 12px}
+.exh{display:flex;align-items:center;gap:4px;padding:0 0 0 2px}
+.exh h3{flex:1}
+.mv{width:40px;height:40px;display:grid;place-items:center;border-radius:10px;color:var(--mute);background:var(--s2)}
+.mv:disabled{opacity:.3}
+.tag{font-size:13px;font-weight:600;color:var(--blue);background:rgba(61,139,253,.14);padding:2px 9px;border-radius:99px;white-space:nowrap;margin-right:4px}
+.tgt{margin:4px 2px 0;font-weight:600}
+.nt{margin:2px 2px 0;color:var(--mute);font-size:14px}
+.hint{margin:6px 2px 0;color:var(--green);font-size:14px;font-weight:600}
+.shd,.set{display:grid;grid-template-columns:26px minmax(0,1fr) 64px 52px 46px 44px;gap:5px;align-items:center}
+.shd{margin-top:12px;color:var(--mute);font-size:13px;padding:0 2px}
+.shd span{text-align:center}
+.shd span:nth-child(2){text-align:left}
+.set{padding:4px 2px;border-radius:10px;margin-top:4px}
+.set .n{font-weight:700;text-align:center}
+.set .pv{color:var(--mute);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.set input{padding:8px 2px;text-align:center;height:42px}
+.chk{width:44px;height:42px;border-radius:10px;background:var(--s2);display:grid;place-items:center;color:var(--mute)}
+.set.ok{background:rgba(34,197,94,.13)}
+.set.ok .chk{background:var(--green);color:#05140A}
+.set.ok input{background:transparent;border-color:transparent}
+.exf{display:flex;gap:8px;margin-top:10px}
+.exf .ghost{flex:1}
+.rest{position:fixed;left:0;right:0;bottom:0;z-index:9;display:flex;align-items:center;gap:8px;padding:14px 16px calc(14px + env(safe-area-inset-bottom));background:#101C32;border-top:1px solid #23406E}
+.rest .bar{position:absolute;left:0;right:0;top:0;height:3px;background:#1B2A45}
+.rest .bar i{display:block;height:100%;background:var(--blue)}
+.rest .rt{flex:1;font:700 28px/1 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rest button{min-height:44px;padding:0 10px;border-radius:10px;background:#1B2A45;font-weight:600;font-size:15px;white-space:nowrap}
+.rest.over{background:#0E2919;border-color:#1E5A36}
+.rest.over .rt{color:var(--green)}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:8;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:rgba(16,17,21,.96);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.nav button{min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--mute);font-size:13px}
+.nav button.on{color:var(--blue)}
+.nav svg{width:24px;height:24px}
+#sheet{position:fixed;top:0;right:0;bottom:0;left:0;z-index:20}
+.sb-bg{position:absolute;top:0;right:0;bottom:0;left:0;background:rgba(0,0,0,.62)}
+.sb-c{position:absolute;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;background:var(--s1);border-radius:20px 20px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));max-height:86%;overflow:auto}
+#toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:#2A2E36;padding:10px 16px;border-radius:99px;font-weight:600;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+#toast.on{opacity:1}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--line)}
+.row input,.row select{width:118px;text-align:right}
+.in{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.calc{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:6px}
+.calc b{font:700 30px/1 'Barlow Condensed',sans-serif;white-space:nowrap}
+.calc .btn.sm{margin-top:0}
+textarea{min-height:90px;margin-top:10px;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{display:flex;align-items:center;gap:8px;background:var(--s2);padding:0 12px;border-radius:10px;min-height:44px;font-weight:600}
+.chip input{width:20px;height:20px;margin:0}
+.hw{padding:0}
+.hwh{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;padding:14px 16px;gap:12px;min-height:64px}
+.hwh small,.hm small{display:block;color:var(--mute);font-size:14px;font-weight:400}
+.hm{text-align:right;font-weight:600;white-space:nowrap}
+.hwb{padding:0 16px 16px}
+.hx{padding:8px 0;border-top:1px solid var(--line)}
+.hx b{display:block;font-size:15px}
+.hx span{color:var(--mute);font-size:14px}
+.ph{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.big{font:700 32px/1 'Barlow Condensed',sans-serif;white-space:nowrap}
+.big small{font:500 14px Barlow,sans-serif;color:var(--mute)}
+.fig{position:relative;height:180px;margin-top:8px}
+.fig svg{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%}
+.ln{fill:none;stroke:var(--blue);stroke-width:2.5;stroke-linejoin:round}
+.ln.g{stroke:var(--green)}
+.dt{fill:var(--blue)}
+.dt.g{fill:var(--green)}
+.area{fill:rgba(61,139,253,.12)}
+.mxl{stroke:var(--mute);stroke-dasharray:4 4}
+.ax{fill:var(--mute);font-size:13px}
+.ax.e{fill:var(--ink);font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px 14px;margin-top:12px}
+.stats small{display:block;color:var(--mute);font-size:13px}
+.stats b{font:700 22px/1.15 'Barlow Condensed',sans-serif;white-space:nowrap}
+.wl{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:4px 0;border-top:1px solid var(--line);font-size:15px}
+.wl .x{width:44px;height:40px;color:var(--mute)}
+.wk-r{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:10px;align-items:center;padding:5px 0;font-size:14px}
+.wk-r .tr{height:12px;border-radius:6px;background:var(--s2);overflow:hidden}
+.wk-r .tr i{display:block;height:100%;background:var(--blue);border-radius:6px}
+.wk-r span:first-child{color:var(--mute)}
+.wk-r span:last-child{white-space:nowrap;color:var(--mute)}
+.nb{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.nb small{display:block;color:var(--mute);font-size:13px}
+.nb .in input{width:84px;text-align:right}
+.pk{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.pk small{display:block;color:var(--mute);font-size:14px}
+.pkb{display:flex;gap:6px;flex:none}
+.pkb .btn.sm{margin-top:0}
+.prg{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px;margin-bottom:12px}
+.ps{background:var(--s1);border-radius:14px;padding:12px 10px}
+.ps.now{box-shadow:inset 0 0 0 2px var(--blue)}
+.ps h3{font-size:16px;color:var(--ink)}
+.ps h3 span{color:var(--blue);margin-right:4px}
+.ps>small{display:block;color:var(--mute);font-size:13px;margin-bottom:6px}
+.pe{padding:6px 0;border-top:1px solid var(--line)}
+.pe b{display:block;font-size:14px;font-weight:600;line-height:1.25}
+.pe span{display:block;font-size:13px;color:var(--blue);font-weight:600}
+.pe.m{background:rgba(61,139,253,.1);margin:0 -10px;padding:6px 10px}
+.scroll{overflow-x:auto}
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+.t th{color:var(--mute);font-weight:600;text-align:center;padding:6px 4px;font-size:13px}
+.t th:first-child,.t td:first-child{text-align:left}
+.t td{padding:8px 4px;border-top:1px solid var(--line);text-align:center;white-space:nowrap}
+.t td small{display:block;color:var(--mute);font-size:13px}
+.t .now{background:rgba(61,139,253,.12)}
+.vol{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 18px}
+.vol div{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:15px}
+.empty{text-align:center;padding:40px 16px;color:var(--mute)}
+.foot{text-align:center;margin:8px 0 0}
+@media(prefers-reduced-motion:reduce){.c.cur{animation:none}#toast{transition:none}}
+@media(max-width:370px){.shd,.set{grid-template-columns:22px minmax(0,1fr) 58px 48px 42px 42px;gap:4px}.chk{width:42px}.nav button{font-size:12px}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="sheet" hidden></div>
+<div id="toast" role="status"></div>
+<script>{
+  let orderedEx2 = function(sid) {
+    const s = sess(sid), o = S.order && S.order[sid];
+    if (!Array.isArray(o)) return s.ex;
+    const out = o.map((id) => s.ex.find((e) => e.id === id)).filter(Boolean);
+    s.ex.forEach((e) => {
+      if (!out.includes(e)) out.push(e);
+    });
+    return out;
+  }, sanitize2 = function() {
+    if (S.draft) {
+      const s = sess(S.draft.sid);
+      if (!s || !Array.isArray(S.draft.ex)) S.draft = null;
+      else S.draft.ex = S.draft.ex.filter((de) => exDef(S.draft.sid, de.id));
+    }
+    if (!S.order || typeof S.order !== "object") S.order = {};
+    if (!Array.isArray(S.body)) S.body = def().body;
+    if (!(+S.goal > 0)) S.goal = 80;
+    if ((+S.v || 1) < 3) {
+      if (S.maxes && S.maxes.bench === 95) S.maxes.bench = 97.5;
+      S.v = 3;
+      mig = true;
+    }
+    if (!S.lpStart || typeof S.lpStart !== "object") S.lpStart = {};
+    if ((+S.v || 1) < 4) {
+      const t = Date.now();
+      S.lpStart["LA.squat"] = { kg: 82.5, since: t };
+      S.lpStart["LB.squatp"] = { kg: 67.5, since: t };
+      S.lpStart["LB.deadlift"] = { kg: 85, since: t };
+      S.v = 4;
+      mig = true;
+    }
+  }, loadLocal2 = function() {
+    try {
+      const j = JSON.parse(localStorage.getItem(KEY) || "null");
+      if (j && j.state) {
+        S = Object.assign(def(), j.state);
+        W = Array.isArray(j.workouts) ? j.workouts : [];
+      }
+    } catch (e) {
+    }
+    sanitize2();
+  }, saveLocal2 = function() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify({ state: S, workouts: W }));
+    } catch (e) {
+    }
+  }, q2 = function(fn) {
+    chain = chain.then(fn).catch((e) => {
+      if (e && e.code === "quota_exceeded") toast2("Stockage plein");
+    });
+    return chain;
+  }, touch2 = function() {
+    S.updatedAt = Date.now();
+    saveLocal2();
+    if (R) {
+      clearTimeout(stT);
+      stT = setTimeout(() => {
+        const b = clone(S);
+        q2(() => R.st.set(b));
+      }, 1200);
+    }
+  }, pushW2 = function(w) {
+    saveLocal2();
+    if (R) {
+      const b = clone(w);
+      q2(() => R.wc.doc(b.id).set(b));
+    }
+  }, delW2 = function(id) {
+    W = W.filter((x) => x.id !== id);
+    saveLocal2();
+    if (R) q2(() => R.wc.doc(id).delete());
+  }, lastW2 = function(sid, exId) {
+    for (let i = W.length - 1; i >= 0; i--) {
+      const w = W[i];
+      if (w.sid !== sid) continue;
+      const e = w.ex.find((x) => x.id === exId);
+      if (e && e.sets.length) return e.sets;
+    }
+    return null;
+  }, lpInfo2 = function(sid, ex, dl) {
+    const key = sid + "." + ex.id, st = S.lpStart && S.lpStart[key], since = st ? +st.since || 0 : 0, start = st ? +st.kg : key === "UB.bench" ? S.start5 : ex.lp.start;
+    const hist = W.filter((w) => w.sid === sid && w.rot !== "D" && w.ts >= since).map((w) => w.ex.find((x) => x.id === ex.id)).filter((e) => e && e.sets.length).map((e) => {
+      const top = Math.max(...e.sets.map((s) => +s.kg || 0));
+      return { kg: top, ok: e.sets.filter((s) => (+s.kg || 0) >= top && (+s.reps || 0) >= ex.lp.reps).length >= ex.lp.sets };
+    });
+    if (!hist.length) return { kg: start, msg: "" };
+    const last = hist[hist.length - 1];
+    if (dl) return { kg: last.kg, msg: "Deload : m\xEAme charge, moiti\xE9 des s\xE9ries" };
+    if (last.ok) return { kg: last.kg + 2.5, msg: "\u2191 Toutes les reps la derni\xE8re fois : +2,5 kg" };
+    let n = 0;
+    for (let i = hist.length - 1; i >= 0 && !hist[i].ok && hist[i].kg === last.kg; i--) n++;
+    if (n >= 3) return { kg: r25(last.kg * 0.9), msg: "3 \xE9checs \xE0 " + fk(last.kg) + " kg : on redescend de 10 %" };
+    return { kg: last.kg, msg: "Pas toutes les reps la derni\xE8re fois : on refait " + fk(last.kg) + " kg (" + n + "/3)" };
+  }, target2 = function(sid, ex, rk) {
+    const dl = rk === "D", prev = lastW2(sid, ex.id);
+    const t = { sets: ex.sets || 0, reps: ex.reps, kg: null, label: "", hint: "", prev };
+    if (ex.main) {
+      const [n, r, p, pl] = SCHEME[ex.main][rk];
+      t.sets = n;
+      t.reps = [r, r];
+      t.kg = r25(S.maxes[ex.main] * p / 100);
+      t.label = "".concat(n, " \xD7 ").concat(r, " \xB7 ").concat(pl, " % \xB7 ").concat(fk(t.kg), " kg");
+    } else if (ex.pct) {
+      t.kg = r25(S.maxes[ex.pct[0]] * ex.pct[1] / 100);
+      if (dl) t.sets = Math.max(1, t.sets - 1);
+      t.label = "".concat(t.sets, " \xD7 ").concat(ex.reps[0], " \xB7 ").concat(fk(t.kg), " kg");
+    } else if (ex.lp) {
+      const info = lpInfo2(sid, ex, dl);
+      t.sets = dl ? Math.max(1, Math.ceil(ex.lp.sets / 2)) : ex.lp.sets;
+      t.reps = [ex.lp.reps, ex.lp.reps];
+      t.kg = info.kg;
+      t.label = "".concat(t.sets, " \xD7 ").concat(ex.lp.reps, " \xB7 ").concat(fk(t.kg), " kg");
+      t.hint = info.msg;
+    } else {
+      if (dl) t.sets = Math.max(1, t.sets - 1);
+      const rr = ex.reps[0] === ex.reps[1] ? ex.reps[0] : "".concat(ex.reps[0], "\u2013").concat(ex.reps[1]);
+      t.label = "".concat(t.sets, " \xD7 ").concat(rr) + (ex.lest ? " \xB7 lest" : "");
+      if (prev && !dl && prev.length >= ex.sets && prev.every((s) => (+s.reps || 0) >= ex.reps[1])) t.hint = "\u2191 Toutes tes reps en haut de la fourchette : monte la charge";
+    }
+    return t;
+  }, startSession2 = function(i) {
+    const s = SESS[i], rk = rotKey();
+    S.draft = { sid: s.id, idx: i, start: Date.now(), block: S.pos.block, rot: rk, ex: orderedEx2(s.id).map((ex) => {
+      const t = target2(s.id, ex, rk), sets = [];
+      for (let k = 0; k < t.sets; k++) {
+        const p = t.prev && (t.prev[k] || t.prev[t.prev.length - 1]);
+        const kg = t.kg != null ? t.kg : p ? p.kg : "";
+        const fixed = t.kg != null && t.reps[0] === t.reps[1];
+        sets.push({ kg: fk(kg), reps: fixed ? String(t.reps[0]) : "", rpe: "", done: false });
+      }
+      return { id: ex.id, rp: t.reps, sets };
+    }) };
+    touch2();
+    closeSheet2();
+    view = "work";
+    render2();
+    window.scrollTo(0, 0);
+  }, nextIdx2 = function() {
+    const d = S.pos.done;
+    let last = Number.isInteger(S.last) ? S.last : W.length ? SESS.findIndex((x) => x.id === W[W.length - 1].sid) : -1;
+    for (let k = 1; k <= 5; k++) {
+      const i = ((last + k) % 5 + 5) % 5;
+      if (!d[i]) return i;
+    }
+    return -1;
+  }, markDone2 = function(i, v) {
+    S.last = i;
+    S.pos.done[i] = v;
+    if (S.pos.done.every((x) => x)) advance2();
+  }, advance2 = function() {
+    const p = S.pos;
+    if (p.deload) {
+      p.deload = false;
+      p.done = [0, 0, 0, 0, 0];
+      S.since = 0;
+      S.blockEnd = "deload";
+    } else if (p.rot < 3) {
+      p.rot++;
+      p.done = [0, 0, 0, 0, 0];
+      S.since++;
+    } else {
+      S.since++;
+      S.blockEnd = "end";
+    }
+  }, finish2 = function() {
+    const d = S.draft;
+    const ex = d.ex.map((de) => ({ id: de.id, name: (exDef(d.sid, de.id) || { name: de.id }).name, sets: de.sets.filter((x) => x.done).map((x) => {
+      var _a, _b;
+      return { kg: (_a = pn(x.kg)) != null ? _a : 0, reps: (_b = pn(x.reps)) != null ? _b : 0, rpe: pn(x.rpe) };
+    }) })).filter((e) => e.sets.length);
+    const w = { id: "w" + d.start.toString(36) + Math.random().toString(36).slice(2, 6), ts: d.start, end: Date.now(), block: d.block, rot: d.rot, sid: d.sid, ex };
+    W.push(w);
+    W.sort((a, b) => a.ts - b.ts);
+    pushW2(w);
+    S.draft = null;
+    markDone2(d.idx, 1);
+    rest = null;
+    touch2();
+    view = "home";
+    render2();
+    window.scrollTo(0, 0);
+    toast2("S\xE9ance enregistr\xE9e");
+  }, nextBlock2 = function(df) {
+    ["squat", "bench", "deadlift"].forEach((l) => {
+      const el = document.getElementById("nb-" + l);
+      const v = el ? pn(el.value) : null;
+      if (v > 0) S.maxes[l] = v;
+    });
+    const p = S.pos;
+    if (df) {
+      p.deload = true;
+      p.done = [0, 0, 0, 0, 0];
+      S.blockEnd = false;
+    } else {
+      p.block++;
+      p.rot = 1;
+      p.done = [0, 0, 0, 0, 0];
+      p.deload = false;
+      S.blockEnd = false;
+    }
+    touch2();
+    render2();
+    toast2(df ? "Deload lanc\xE9" : "Bloc " + p.block + " lanc\xE9");
+  }, addWeight2 = function(kg, t) {
+    if (!(kg > 20 && kg < 300)) return toast2("Poids invalide");
+    const day = isoDay(t);
+    S.body = bodySorted().filter((x) => isoDay(x.t) !== day);
+    S.body.push({ t, kg });
+    S.body.sort((a, b) => a.t - b.t);
+    touch2();
+    render2();
+    toast2("Pes\xE9e enregistr\xE9e");
+  }, grid2 = function() {
+    const p = S.pos, curRow = p.deload ? "D" : p.rot;
+    const cur = S.blockEnd ? -1 : S.draft ? S.draft.idx : nextIdx2();
+    const rows = p.deload ? [["D", p.done]] : [1, 2, 3].map((r) => [r, r < p.rot || S.blockEnd ? [1, 1, 1, 1, 1] : r === p.rot ? p.done : [0, 0, 0, 0, 0]]);
+    return '<div class="grid" aria-label="Avancement du bloc"><div class="gh"><span></span>'.concat(SESS.map((s) => "<span>".concat(SHORT[s.id], "</span>")).join(""), "</div>").concat(rows.map(([r, d]) => '<div class="gr"><span class="rl">'.concat(r === "D" ? "Deload" : "R" + r, "</span>").concat(d.map((x, i) => '<i class="c'.concat(x === 1 ? " f" : x === 2 ? " sk" : "").concat(r === curRow && i === cur ? " cur" : "", '"></i>')).join(""), "</div>")).join(""), "</div>");
+  }, blockEndCard2 = function() {
+    const b = S.pos.block, after = S.blockEnd === "deload";
+    const rows = ["squat", "bench", "deadlift"].map((l) => {
+      let best = 0;
+      W.forEach((w) => {
+        if (w.block !== b) return;
+        const e = w.ex.find((x) => x.id === l);
+        if (e) e.sets.forEach((s) => {
+          best = Math.max(best, e1(s.kg, s.reps, s.rpe));
+        });
+      });
+      const cur = S.maxes[l], sug = best > cur ? r25(best) : cur;
+      return '<div class="nb"><span><b>'.concat(LIFT[l], "</b><small>actuel ").concat(fk(cur), " \xB7 estim\xE9 ce bloc ").concat(best ? f1(best) : "\u2013", '</small></span><span class="in"><input id="nb-').concat(l, '" inputmode="decimal" value="').concat(fk(sug), '" aria-label="Nouveau max ').concat(LIFT[l], '"> kg</span></div>');
+    }).join("");
+    return '<div class="card"><p class="k">'.concat(after ? "Deload termin\xE9" : "Bloc " + b + " termin\xE9", '</p><h2>Mets \xE0 jour tes maxes</h2><p class="sub">Propos\xE9s \xE0 partir de tes s\xE9ries du bloc et du RPE not\xE9. Sans RPE, l\u2019estimation reste prudente.</p>').concat(rows, '<button class="btn" data-act="nextblock">D\xE9marrer le bloc ').concat(b + 1, "</button>").concat(after ? "" : '<button class="link" data-act="deloadfirst">Faire un deload d\u2019abord</button>', "</div>");
+  }, vHome2 = function() {
+    const p = S.pos, lbl = p.deload ? "Deload" : "Rotation ".concat(p.rot, " sur 3");
+    let h = '<header class="top"><div><p class="meta">Bloc '.concat(p.block, " \xB7 ").concat(lbl, '</p><h1>Powerbuilding Street</h1></div><span class="sync ').concat(sync, '">').concat(sync === "cloud" ? "Synchronis\xE9" : "Sur ce t\xE9l\xE9phone", "</span></header>") + grid2();
+    if (S.draft) {
+      const s = sess(S.draft.sid);
+      h += '<div class="card"><p class="k">S\xE9ance en cours</p><h2>'.concat(esc(s.name), '</h2><p class="sub">Commenc\xE9e il y a ').concat(dur((Date.now() - S.draft.start) / 1e3), '</p><button class="btn" data-act="resume">Reprendre</button></div>');
+    } else if (S.blockEnd) h += blockEndCard2();
+    else {
+      const i = nextIdx2(), s = SESS[i], rk = rotKey();
+      const mains = orderedEx2(s.id).filter((e) => e.main || e.pct || e.lp).map((e) => "<li><span>".concat(esc(e.name), "</span><b>").concat(esc(target2(s.id, e, rk).label), "</b></li>")).join("");
+      h += '<div class="card"><p class="k">Prochaine s\xE9ance \xB7 '.concat(i + 1, " sur 5</p><h2>").concat(esc(s.name), '</h2><p class="sub">').concat(esc(s.sub), " \xB7 ").concat(s.ex.length, ' exercices</p><ul class="mains">').concat(mains, '</ul><button class="btn" data-act="start" data-i="').concat(i, '">Commencer la s\xE9ance</button><button class="link" data-act="pick">Changer ou passer une s\xE9ance</button></div>');
+    }
+    const b = bodySorted(), lb = b[b.length - 1], days = lb ? Math.floor((Date.now() - lb.t) / DAY) : 99;
+    if (days >= 7) h += '<div class="card"><p class="k">Pes\xE9e de la semaine</p><p style="margin:0">'.concat(lb ? "Derni\xE8re pes\xE9e : ".concat(f1(lb.kg), " kg, il y a ").concat(days, " jours.") : "Aucune pes\xE9e enregistr\xE9e.", '</p><div class="inl"><input id="bw-quick" inputmode="decimal" placeholder="Poids en kg" aria-label="Poids du jour"><button class="btn sm" data-act="bwquick">Ajouter</button></div></div>');
+    if (S.tip && p.block === 1 && p.rot === 1 && !p.deload) h += '<div class="card"><p class="k">Test de d\xE9part</p><p style="margin:0">\xC0 ta 1re s\xE9ance de squat, bench et deadlift, monte jusqu\u2019\xE0 une s\xE9rie de 3 o\xF9 il te reste 2 reps. Rentre-la dans R\xE9glages \u2192 Calculer mon max : toutes les charges se recalculent.</p><button class="btn sm ghost" data-act="tipok">Compris</button></div>';
+    h += '<div class="mx3">'.concat(["squat", "bench", "deadlift"].map((l) => '<button data-act="nav" data-v="set"><small>'.concat(LIFT[l], " max</small><b>").concat(fk(S.maxes[l]), "</b> kg</button>")).join(""), "</div>");
+    const late = S.since >= 9;
+    h += '<div class="card"><p class="k">Deload \xE0 la demande</p><p style="margin:0" class="'.concat(late ? "warn" : "", '">').concat(S.since, " rotation").concat(S.since > 1 ? "s" : "", " depuis le dernier deload").concat(late ? " : il est temps d\u2019en faire un." : ".", '</p><p class="sub">\xC0 lancer d\xE8s que 2 signaux arrivent ensemble : tu stagnes 2 s\xE9ances de suite, le RPE monte \xE0 charge \xE9gale, tes articulations tirent, ton sommeil ou ta motivation baissent.</p>').concat(p.deload ? "" : '<button class="btn sm ghost" data-act="deload">Lancer un deload</button>', "</div>");
+    return h;
+  }, vPlan2 = function() {
+    const p = S.pos, rk = rotKey(), cur = S.draft ? S.draft.idx : nextIdx2();
+    const cards = SESS.map((s, i) => {
+      const ex = orderedEx2(s.id), n = ex.reduce((a, e) => a + target2(s.id, e, rk).sets, 0);
+      return '<div class="ps'.concat(i === cur && !S.blockEnd ? " now" : "", '"><h3><span>').concat(i + 1, "</span>").concat(esc(s.name), "</h3><small>").concat(esc(s.sub), " \xB7 ").concat(n, " s\xE9ries</small>").concat(ex.map((e) => {
+        const t = target2(s.id, e, rk);
+        return '<div class="pe'.concat(e.main || e.lp ? " m" : "", '"><b>').concat(esc(e.name), "</b><span>").concat(esc(t.label), "</span></div>");
+      }).join(""), "</div>");
+    }).join("");
+    const cols = [1, 2, 3, "D"];
+    const tbl = '<div class="scroll"><table class="t"><thead><tr><th></th>'.concat(cols.map((c) => '<th class="'.concat(String(c) === String(rk) ? "now" : "", '">').concat(c === "D" ? "Deload" : "R" + c, "</th>")).join(""), "</tr></thead><tbody>").concat(["bench"].map((l) => "<tr><td><b>".concat(LIFT[l], " lourd</b></td>").concat(cols.map((c) => {
+      const [n, r, pc] = SCHEME[l][c];
+      return '<td class="'.concat(String(c) === String(rk) ? "now" : "", '">').concat(n, "\xD7").concat(r, "<small>").concat(fk(r25(S.maxes[l] * pc / 100)), " kg</small></td>");
+    }).join(""), "</tr>")).join(""), "</tbody></table></div>");
+    const lpl = [["LA", "squat", "Squat"], ["LB", "squatp", "Squat pause"], ["LB", "deadlift", "Deadlift"], ["UB", "bench", "Bench 5\xD75"]].map(([sid, id, n]) => "".concat(n, " : ").concat(esc(target2(sid, exDef(sid, id), 1).label))).join(" \xB7 ");
+    const vol = {};
+    SESS.forEach((s) => s.ex.forEach((e) => {
+      const n = target2(s.id, e, 1).sets;
+      (e.mu || []).forEach((m) => {
+        vol[m] = (vol[m] || 0) + n;
+      });
+    }));
+    const vl = Object.keys(MU).filter((k) => vol[k]).sort((a, b) => vol[b] - vol[a]).map((k) => "<div><span>".concat(MU[k], "</span><b>").concat(vol[k], "</b></div>")).join("");
+    return '<header class="top"><div><p class="meta">Bloc '.concat(p.block, " \xB7 ").concat(p.deload ? "Deload" : "Rotation " + p.rot, ' \xB7 s\xE9ance en cours encadr\xE9e</p><h1>Programme</h1></div></header><div class="prg">').concat(cards, '</div>\n<section class="card"><h2>Progression lin\xE9aire</h2><p class="sub">+2,5 kg quand toutes les reps passent. Rat\xE9 : on refait la charge. 3 \xE9checs \xE0 la m\xEAme charge : \u221210 %.</p><p style="margin:8px 0 0">').concat(lpl, '</p></section><section class="card"><h2>Bench lourd : vagues du bloc</h2><p class="sub">Charges calcul\xE9es sur ton max bench. La colonne en cours est surlign\xE9e.</p>').concat(tbl, '<p class="sub">Bench pause : ').concat(fk(r25(S.maxes.bench * 0.725)), ' kg</p></section>\n<section class="card"><h2>S\xE9ries directes par rotation</h2><p class="sub">Les gros mouvements travaillent aussi d\u2019autres muscles (le deadlift n\u2019est compt\xE9 nulle part).</p><div class="vol">').concat(vl, "</div></section>");
+  }, exCard2 = function(ei) {
+    const d = S.draft, de = d.ex[ei], ex = exDef(d.sid, de.id), t = target2(d.sid, ex, d.rot), prev = t.prev || [], last = d.ex.length - 1;
+    const ph = t.reps[0] === t.reps[1] ? String(t.reps[0]) : t.reps[0] + "\u2013" + t.reps[1];
+    const rows = de.sets.map((st, k) => {
+      const p = prev[k];
+      return '<div class="set'.concat(st.done ? " ok" : "", '" data-e="').concat(ei, '" data-s="').concat(k, '"><span class="n">').concat(k + 1, '</span><span class="pv">').concat(p ? esc(fk(p.kg)) + " \xD7 " + esc(p.reps) : "\u2013", '</span><input inputmode="decimal" data-f="kg" value="').concat(esc(st.kg), '" placeholder="').concat(ex.lest ? "0" : "kg", '" aria-label="Charge s\xE9rie ').concat(k + 1, '"><input inputmode="numeric" data-f="reps" value="').concat(esc(st.reps), '" placeholder="').concat(esc(ph), '" aria-label="Reps s\xE9rie ').concat(k + 1, '"><input inputmode="decimal" data-f="rpe" value="').concat(esc(st.rpe), '" placeholder="\u2013" aria-label="RPE s\xE9rie ').concat(k + 1, '"><button class="chk" data-act="chk" aria-label="Valider la s\xE9rie ').concat(k + 1, '">').concat(ICON.chk, "</button></div>");
+    }).join("");
+    return '<section class="ex" id="ex'.concat(ei, '"><div class="exh"><h3>').concat(esc(ex.name), "</h3>").concat(ex.main || ex.lp ? '<span class="tag">Principal</span>' : "", '<button class="mv" data-act="up" data-e="').concat(ei, '" aria-label="Monter l\u2019exercice"').concat(ei === 0 ? " disabled" : "", ">").concat(ICON.up, '</button><button class="mv" data-act="down" data-e="').concat(ei, '" aria-label="Descendre l\u2019exercice"').concat(ei === last ? " disabled" : "", ">").concat(ICON.down, '</button></div><p class="tgt">').concat(esc(t.label), "</p>").concat(ex.note ? '<p class="nt">'.concat(esc(ex.note), "</p>") : "").concat(t.hint ? '<p class="hint">'.concat(esc(t.hint), "</p>") : "", '<div class="shd"><span>#</span><span>Pr\xE9c\xE9dent</span><span>').concat(ex.lest ? "Lest" : "kg", "</span><span>Reps</span><span>RPE</span><span></span></div>").concat(rows, '<div class="exf"><button class="ghost" data-act="add" data-e="').concat(ei, '">+ S\xE9rie</button>').concat(de.sets.length > 1 ? '<button class="ghost" data-act="rm" data-e="'.concat(ei, '">\u2212 S\xE9rie</button>') : "", "</div></section>");
+  }, vWork2 = function() {
+    const d = S.draft, s = sess(d.sid);
+    return '<div><header class="wh"><button class="icon" data-act="home" aria-label="Retour \xE0 l\u2019accueil">'.concat(ICON.back, '</button><div class="wt"><h1>').concat(esc(s.name), "</h1><p>Bloc ").concat(esc(d.block), " \xB7 ").concat(d.rot === "D" ? "Deload" : "Rotation " + esc(d.rot), ' \xB7 <span id="elap">').concat(dur((Date.now() - d.start) / 1e3), '</span></p></div><button class="btn sm" data-act="fin" style="margin:0">Terminer</button></header><main class="pg">').concat(d.ex.map((_, i) => exCard2(i)).join(""), '<p class="sub foot">Les fl\xE8ches changent l\u2019ordre des exercices, et il est gard\xE9 pour les prochaines fois.</p><button class="btn" data-act="fin">Terminer la s\xE9ance</button></main><div id="rest" class="rest" hidden><div class="bar"><i></i></div><span class="rt"></span><button data-act="rminus">\u221215 s</button><button data-act="rplus">+15 s</button><button data-act="rskip">Passer</button></div></div>');
+  }, bwAt2 = function(t) {
+    const b = bodySorted();
+    let v = b.length ? b[0].kg : 0;
+    for (const x of b) {
+      if (x.t <= t + DAY / 2) v = x.kg;
+    }
+    return v;
+  }, seriesFor2 = function(k) {
+    if (k === "body") return bodySorted().map((x) => ({ t: x.t, v: +x.kg }));
+    if (k === "total") {
+      const best = {}, pts2 = [];
+      W.forEach((w) => {
+        ["squat", "bench", "deadlift"].forEach((l) => {
+          const e = w.ex.find((x) => x.id === l);
+          if (e) e.sets.forEach((s) => {
+            best[l] = Math.max(best[l] || 0, e1(s.kg, s.reps, s.rpe));
+          });
+        });
+        if (best.squat && best.bench && best.deadlift) pts2.push({ t: w.ts, v: best.squat + best.bench + best.deadlift });
+      });
+      return pts2;
+    }
+    const wt = k === "pullup" || k === "dips", pts = [];
+    W.forEach((w) => {
+      const e = w.ex.find((x) => x.id === k);
+      if (!e) return;
+      const bw = wt ? bwAt2(w.ts) : 0;
+      let b = 0;
+      e.sets.forEach((s) => {
+        b = Math.max(b, e1((+s.kg || 0) + bw, s.reps, s.rpe));
+      });
+      if (b > 0) pts.push({ t: w.ts, v: b });
+    });
+    return pts;
+  }, refFor2 = function(k) {
+    if (LIFT[k]) return [S.maxes[k], "max " + fk(S.maxes[k])];
+    if (k === "body") return [+S.goal, "objectif " + fk(S.goal)];
+    if (k === "total") return [S.maxes.squat + S.maxes.bench + S.maxes.deadlift, "maxes " + fk(S.maxes.squat + S.maxes.bench + S.maxes.deadlift)];
+    return null;
+  }, drawChart2 = function(el) {
+    const k = el.dataset.c, pts = seriesFor2(k), Wd = el.clientWidth, H = el.clientHeight;
+    if (!Wd) return;
+    if (pts.length < 2) {
+      el.innerHTML = '<text x="'.concat(Wd / 2, '" y="').concat(H / 2, '" text-anchor="middle" class="ax">').concat(k === "body" ? "La courbe appara\xEEt apr\xE8s 2 pes\xE9es" : "La courbe appara\xEEt apr\xE8s 2 s\xE9ances", "</text>");
+      return;
+    }
+    const ref = refFor2(k), g = k === "body", m = { l: 42, r: 12, t: 20, b: 24 };
+    const vs = pts.map((p) => p.v).concat(ref ? [ref[0]] : []);
+    let lo = Math.min(...vs), hi = Math.max(...vs);
+    const pad = Math.max(g ? 0.5 : 2.5, (hi - lo) * 0.12);
+    lo -= pad;
+    hi += pad;
+    const t0 = pts[0].t, t1 = pts[pts.length - 1].t, X = (t) => m.l + (Wd - m.l - m.r) * (t1 === t0 ? 0.5 : (t - t0) / (t1 - t0)), Y = (v) => m.t + (H - m.t - m.b) * (1 - (v - lo) / (hi - lo));
+    const path = pts.map((p, i) => (i ? "L" : "M") + X(p.t).toFixed(1) + "," + Y(p.v).toFixed(1)).join("");
+    const area = path + "L".concat(X(t1).toFixed(1), ",").concat(H - m.b, "L").concat(X(t0).toFixed(1), ",").concat(H - m.b, "Z");
+    const lp = pts[pts.length - 1], lx = X(lp.t), ly = Y(lp.v);
+    let s = '<path d="'.concat(area, '" class="area"/>');
+    if (ref) {
+      const yr = Y(ref[0]), below = lp.v > ref[0];
+      s += '<line x1="'.concat(m.l, '" x2="').concat(Wd - m.r, '" y1="').concat(yr, '" y2="').concat(yr, '" class="mxl"/><text x="').concat(Wd - m.r, '" y="').concat(below ? yr + 17 : yr - 7, '" text-anchor="end" class="ax">').concat(esc(ref[1]), "</text>");
+    }
+    s += '<path d="'.concat(path, '" class="ln').concat(g ? " g" : "", '"/>').concat(pts.map((p) => '<circle cx="'.concat(X(p.t).toFixed(1), '" cy="').concat(Y(p.v).toFixed(1), '" r="3.5" class="dt').concat(g ? " g" : "", '"/>')).join(""));
+    s += '<text x="'.concat(Math.min(lx, Wd - m.r), '" y="').concat(ly - 9, '" text-anchor="end" class="ax e">').concat(f1(lp.v), "</text>");
+    s += '<text x="'.concat(m.l - 6, '" y="').concat(Y(hi - pad) + 4, '" text-anchor="end" class="ax">').concat(Math.round(hi - pad), '</text><text x="').concat(m.l - 6, '" y="').concat(Y(lo + pad) + 4, '" text-anchor="end" class="ax">').concat(Math.round(lo + pad), '</text><text x="').concat(m.l, '" y="').concat(H - 5, '" class="ax">').concat(esc(dshort(t0)), '</text><text x="').concat(Wd - m.r, '" y="').concat(H - 5, '" text-anchor="end" class="ax">').concat(esc(dshort(t1)), "</text>");
+    el.innerHTML = s;
+  }, observeCharts2 = function() {
+    const svgs = document.querySelectorAll(".fig svg");
+    if (ro) {
+      ro.disconnect();
+      svgs.forEach((s) => ro.observe(s));
+    } else setTimeout(() => svgs.forEach(drawChart2), 0);
+  }, bodyStats2 = function() {
+    const b = bodySorted();
+    if (!b.length) return null;
+    const last = b[b.length - 1], first = b[0];
+    const rec = b.filter((x) => last.t - x.t <= 35 * DAY);
+    let rate = null;
+    if (rec.length >= 2 && last.t - rec[0].t >= 6 * DAY) {
+      const n = rec.length, mx = rec.reduce((a, x) => a + x.t, 0) / n, my = rec.reduce((a, x) => a + +x.kg, 0) / n;
+      let nu = 0, de = 0;
+      rec.forEach((x) => {
+        nu += (x.t - mx) * (x.kg - my);
+        de += (x.t - mx) ** 2;
+      });
+      if (de > 0) rate = nu / de * 7 * DAY;
+    }
+    return { last, first, rate, delta: last.kg - first.kg };
+  }, chartCard2 = function(k, title, big, sub) {
+    return '<section class="card"><div class="ph"><h2>'.concat(title, '</h2><span class="big">').concat(big, '</span></div><p class="sub">').concat(sub, '</p><div class="fig"><svg data-c="').concat(k, '" role="img" aria-label="Courbe ').concat(esc(title), '"></svg></div></section>');
+  }, weeks2 = function() {
+    const d = /* @__PURE__ */ new Date();
+    d.setHours(0, 0, 0, 0);
+    d.setDate(d.getDate() - (d.getDay() + 6) % 7);
+    const out = [];
+    for (let i = 7; i >= 0; i--) {
+      const s = new Date(d);
+      s.setDate(d.getDate() - 7 * i);
+      const e = new Date(s);
+      e.setDate(s.getDate() + 7);
+      const ws = W.filter((w) => w.ts >= +s && w.ts < +e);
+      out.push({ s: +s, n: ws.length, sets: ws.reduce((a, w) => a + w.ex.reduce((b, x) => b + x.sets.length, 0), 0) });
+    }
+    return out;
+  }, vProg2 = function() {
+    const bs = bodyStats2(), goal = +S.goal;
+    let bodyTxt = "", status = "";
+    if (bs) {
+      const toGo = goal - bs.last.kg;
+      if (bs.rate !== null) {
+        const mo = bs.rate * 30.4 / 7;
+        status = toGo > 0 ? mo > 1.5 ? '<span class="warn">Plus rapide que conseill\xE9 : une partie risque d\u2019\xEAtre du gras.</span>' : mo < 0.4 ? '<span class="warn">Plus lent que conseill\xE9 pour une prise de masse.</span>' : '<span class="good">Dans la zone conseill\xE9e.</span>' : "";
+        bodyTxt = '<div class="stats"><div><small>Actuel</small><b>'.concat(f1(bs.last.kg), " kg</b></div><div><small>Depuis le ").concat(esc(dshort(bs.first.t)), "</small><b>").concat(sg(bs.delta), " kg</b></div><div><small>Rythme (5 sem.)</small><b>").concat(sg(bs.rate * 30.4 / 7), " kg/mois</b></div><div><small>Objectif ").concat(fk(goal), " kg</small><b>").concat(toGo <= 0 ? "Atteint" : bs.rate > 0.02 ? "\u2248 " + Math.ceil(toGo / bs.rate) + " sem." : "\u2013", "</b></div></div>");
+      } else bodyTxt = '<div class="stats"><div><small>Actuel</small><b>'.concat(f1(bs.last.kg), " kg</b></div><div><small>Objectif</small><b>").concat(fk(goal), " kg</b></div><div><small>Reste</small><b>").concat(sg(toGo), " kg</b></div></div>");
+    }
+    const blist = bodySorted().slice(-5).reverse().map((x) => '<div class="wl"><span>'.concat(esc(dlong(x.t)), "</span><span><b>").concat(f1(x.kg), ' kg</b><button class="x" data-act="bwdel" data-t="').concat(esc(x.t), '" aria-label="Supprimer la pes\xE9e">\u2715</button></span></div>')).join("");
+    const body = '<section class="card"><div class="ph"><h2>Poids de corps</h2><span class="big">'.concat(bs ? f1(bs.last.kg) : "\u2013", '<small> kg</small></span></div><p class="sub">Rythme conseill\xE9 en prise de masse : +0,5 \xE0 1 kg par mois. ').concat(status, "</p>").concat(bodyTxt, '<div class="fig"><svg data-c="body" role="img" aria-label="Courbe du poids de corps"></svg></div><div class="inl"><input id="bw-kg" inputmode="decimal" placeholder="Poids (kg)" aria-label="Poids"><input id="bw-date" type="date" value="').concat(isoDay(Date.now()), '" aria-label="Date de la pes\xE9e" style="flex:1.4"><button class="btn sm" data-act="bwadd">Ajouter</button></div><label class="row" style="margin-top:12px"><span>Objectif</span><span class="in"><input id="bw-goal" data-goal="1" inputmode="decimal" value="').concat(fk(goal), '"> kg</span></label>').concat(blist, "</section>");
+    const tot = seriesFor2("total"), lastTot = tot.length ? tot[tot.length - 1].v : 0;
+    let h = '<header class="top"><div><p class="meta">'.concat(W.length, " s\xE9ance").concat(W.length > 1 ? "s" : "", " enregistr\xE9e").concat(W.length > 1 ? "s" : "", "</p><h1>Progr\xE8s</h1></div></header>");
+    h += chartCard2("total", "Total SBD", "".concat(lastTot ? f1(lastTot) : fk(S.maxes.squat + S.maxes.bench + S.maxes.deadlift), "<small> kg</small>"), lastTot ? "Somme de tes meilleurs maxes estim\xE9s au squat, bench et deadlift." : "Somme de tes maxes actuels. La courbe se remplit avec tes s\xE9ances.");
+    h += body;
+    ["squat", "bench", "deadlift"].forEach((l) => {
+      const pts = seriesFor2(l), best = pts.reduce((a, p) => Math.max(a, p.v), 0);
+      h += chartCard2(l, LIFT[l], "".concat(fk(S.maxes[l]), "<small> kg max</small>"), best ? "Meilleur max estim\xE9 : " + f1(best) + " kg" : "Pas encore de s\xE9ance enregistr\xE9e");
+    });
+    [["pullup", "Tractions lest\xE9es"], ["dips", "Dips lest\xE9s"]].forEach(([k, n]) => {
+      const pts = seriesFor2(k), best = pts.reduce((a, p) => Math.max(a, p.v), 0);
+      h += chartCard2(k, n, best ? "".concat(f1(best), "<small> kg</small>") : "\u2013", best ? "1RM estim\xE9, poids de corps + lest." : "1RM estim\xE9 avec ton poids de corps + le lest, apr\xE8s tes premi\xE8res s\xE9ances.");
+    });
+    const wk = weeks2(), mxn = Math.max(5, ...wk.map((x) => x.n));
+    h += '<section class="card"><h2>R\xE9gularit\xE9</h2><p class="sub">S\xE9ances par semaine, sur les 8 derni\xE8res semaines.</p>'.concat(wk.map((x) => '<div class="wk-r"><span>'.concat(esc(dshort(x.s)), '</span><span class="tr"><i style="width:').concat((100 * x.n / mxn).toFixed(0), '%"></i></span><span>').concat(x.n, " \xB7 ").concat(x.sets, " s\xE9ries</span></div>")).join(""), "</section>");
+    h += '<p class="sub foot">Max estim\xE9 = charge \xD7 (1 + (reps + reps en r\xE9serve) \xF7 30). Le RPE not\xE9 donne les reps en r\xE9serve.</p>';
+    return h;
+  }, vHist2 = function() {
+    if (!W.length) return '<header class="top"><div><h1>Historique</h1></div></header><div class="empty"><p>Aucune s\xE9ance pour l\u2019instant.</p><p class="sub">Chaque s\xE9ance termin\xE9e appara\xEEt ici avec toutes ses s\xE9ries.</p></div>';
+    return '<header class="top"><div><p class="meta">'.concat(W.length, " s\xE9ance").concat(W.length > 1 ? "s" : "", "</p><h1>Historique</h1></div></header>") + W.slice().reverse().map((w) => {
+      const s = sess(w.sid), n = w.ex.reduce((a, e) => a + e.sets.length, 0), vol = w.ex.reduce((a, e) => a + e.sets.reduce((b, x) => b + (+x.kg || 0) * (+x.reps || 0), 0), 0), open = openW === w.id;
+      return '<article class="card hw"><button class="hwh" data-act="w" data-id="'.concat(esc(w.id), '"><span><b>').concat(esc(s ? s.name : w.sid), "</b><small>").concat(esc(dlong(w.ts)), " \xB7 B").concat(esc(w.block), " \xB7 ").concat(w.rot === "D" ? "Deload" : "R" + esc(w.rot), '</small></span><span class="hm">').concat(n, " s\xE9ries<small>").concat(dur((w.end - w.ts) / 1e3), "</small></span></button>").concat(open ? '<div class="hwb">'.concat(w.ex.map((e) => '<div class="hx"><b>'.concat(esc(e.name), "</b><span>").concat(e.sets.map((x) => esc(fk(x.kg)) + " \xD7 " + esc(x.reps) + (x.rpe ? " @" + esc(fk(x.rpe)) : "")).join(" \xB7 "), "</span></div>")).join(""), '<p class="sub">Volume total : ').concat(fk(Math.round(vol)), ' kg</p><button class="danger" data-act="wdel" data-id="').concat(esc(w.id), '" style="margin-top:10px">Supprimer la s\xE9ance</button></div>') : "", "</article>");
+    }).join("");
+  }, vSet2 = function() {
+    const m = S.maxes, p = S.pos, rk = p.deload ? "D" : String(p.rot);
+    return '<header class="top"><div><h1>R\xE9glages</h1></div></header>\n<section class="card"><h2>Maxes</h2><p class="sub">Toutes les charges des mouvements principaux en d\xE9coulent.</p>'.concat(["squat", "bench", "deadlift"].map((l) => '<label class="row"><span>'.concat(LIFT[l], '</span><span class="in"><input id="max-').concat(l, '" data-max="').concat(l, '" inputmode="decimal" value="').concat(fk(m[l]), '"> kg</span></label>')).join(""), '<label class="row"><span>Bench 5\xD75 de d\xE9part</span><span class="in"><input id="start5" data-max="start5" inputmode="decimal" value="').concat(fk(S.start5), '"> kg</span></label></section>\n<section class="card"><h2>Calculer mon max</h2><p class="sub">\xC0 partir d\u2019une s\xE9rie lourde : charge, reps faites et reps qu\u2019il te restait.</p><label class="row"><span>Mouvement</span><select id="calc-lift">').concat(["squat", "bench", "deadlift"].map((l) => '<option value="'.concat(l, '">').concat(LIFT[l], "</option>")).join(""), '</select></label><label class="row"><span>Charge (kg)</span><input id="calc-kg" inputmode="decimal" placeholder="100"></label><label class="row"><span>Reps faites</span><input id="calc-reps" inputmode="numeric" placeholder="3"></label><label class="row"><span>Reps en r\xE9serve</span><input id="calc-rir" inputmode="numeric" placeholder="2"></label><div class="calc"><b id="calc-out">\u2013</b><button class="btn sm" data-act="calcuse">Utiliser comme max</button></div></section>\n<section class="card"><h2>O\xF9 j\u2019en suis</h2><p class="sub">Pour corriger ta position si besoin.</p><label class="row"><span>Bloc</span><input id="pos-block" inputmode="numeric" value="').concat(esc(p.block), '"></label><label class="row"><span>Rotation</span><select id="pos-rot">').concat(["1", "2", "3", "D"].map((r) => '<option value="'.concat(r, '"').concat(rk === r ? " selected" : "", ">").concat(r === "D" ? "Deload" : "Rotation " + r, "</option>")).join(""), '</select></label><p class="sub">S\xE9ances d\xE9j\xE0 faites dans cette rotation :</p><div class="chips">').concat(SESS.map((s, i) => '<label class="chip"><input type="checkbox" id="pos-d'.concat(i, '"').concat(p.done[i] ? " checked" : "", ">").concat(SHORT[s.id], "</label>")).join(""), '</div><button class="btn sm" data-act="pos">Enregistrer la position</button></section>\n<section class="card"><h2>Ordre des exercices</h2><p class="sub">Tu changes l\u2019ordre avec les fl\xE8ches pendant une s\xE9ance. Ici, tu peux revenir \xE0 l\u2019ordre du programme.</p><button class="ghost" data-act="resetorder" style="margin-top:10px">Revenir \xE0 l\u2019ordre d\u2019origine</button></section>\n<section class="card"><h2>Sauvegarde</h2><p class="sub">').concat(sync === "cloud" ? "Tes s\xE9ances sont enregistr\xE9es dans ton compte Claude et te suivent sur tes appareils." : "Tes s\xE9ances restent sur cet appareil. Copie-les de temps en temps pour ne rien perdre.", '</p><button class="ghost" data-act="copy" style="margin-top:10px">Copier mes donn\xE9es</button><textarea id="data" placeholder="Colle ici une sauvegarde pour l\u2019importer"></textarea><button class="ghost" data-act="import" style="margin-top:10px">Importer</button></section>\n<section class="card"><button class="danger wide-b" data-act="reset" style="margin:0">Tout r\xE9initialiser</button></section>');
+  }, nav2 = function() {
+    return '<nav class="nav">'.concat([["home", "Accueil"], ["plan", "Programme"], ["hist", "Historique"], ["prog", "Progr\xE8s"], ["set", "R\xE9glages"]].map(([k, l]) => '<button data-act="nav" data-v="'.concat(k, '" class="').concat(view === k ? "on" : "", '"').concat(view === k ? ' aria-current="page"' : "", ">").concat(ICON[k], "<span>").concat(l, "</span></button>")).join(""), "</nav>");
+  }, render2 = function() {
+    if (view === "work" && !S.draft) view = "home";
+    const a = document.getElementById("app");
+    a.innerHTML = view === "work" ? vWork2() : '<main class="pg'.concat(view === "plan" ? " wide" : "", '">').concat({ home: vHome2, plan: vPlan2, hist: vHist2, prog: vProg2, set: vSet2 }[view](), "</main>").concat(nav2());
+    if (view === "prog") observeCharts2();
+    tickRest2();
+  }, sheet2 = function(html) {
+    const el = document.getElementById("sheet");
+    el.innerHTML = '<div class="sb-bg" data-act="close"></div><div class="sb-c" role="dialog" aria-modal="true">'.concat(html, "</div>");
+    el.hidden = false;
+  }, closeSheet2 = function() {
+    const el = document.getElementById("sheet");
+    el.hidden = true;
+    el.innerHTML = "";
+  }, toast2 = function(t) {
+    const el = document.getElementById("toast");
+    el.textContent = t;
+    el.classList.add("on");
+    clearTimeout(tT);
+    tT = setTimeout(() => el.classList.remove("on"), 1800);
+  }, startRest2 = function(sec) {
+    rest = { end: Date.now() + sec * 1e3, tot: sec };
+    clearInterval(restI);
+    restI = setInterval(tickRest2, 250);
+    tickRest2();
+  }, tickRest2 = function() {
+    const el = document.getElementById("rest");
+    if (!rest) {
+      if (el) el.hidden = true;
+      clearInterval(restI);
+      return;
+    }
+    const left = Math.max(0, Math.round((rest.end - Date.now()) / 1e3));
+    if (el) {
+      el.hidden = false;
+      el.querySelector(".rt").textContent = left ? "Repos " + dur(left) : "Repos termin\xE9";
+      el.querySelector(".bar i").style.width = Math.min(100, 100 * left / rest.tot) + "%";
+      el.classList.toggle("over", !left);
+    }
+    if (!left && Date.now() - rest.end > 8e3) {
+      rest = null;
+      if (el) el.hidden = true;
+      clearInterval(restI);
+    }
+  }, check2 = function(b) {
+    const row = b.closest(".set"), ei = +row.dataset.e, k = +row.dataset.s, de = S.draft.ex[ei], st = de.sets[k];
+    row.querySelectorAll("input").forEach((i) => {
+      st[i.dataset.f] = i.value;
+    });
+    st.done = !st.done;
+    if (st.done) {
+      if (st.reps === "") {
+        st.reps = String(de.rp[0]);
+        row.querySelector("[data-f=reps]").value = st.reps;
+      }
+      for (let j = k + 1; j < de.sets.length; j++) {
+        const n = de.sets[j];
+        if (!n.done && n.kg === "" && st.kg !== "") {
+          n.kg = st.kg;
+          const r = document.querySelector('.set[data-e="'.concat(ei, '"][data-s="').concat(j, '"] [data-f=kg]'));
+          if (r) r.value = n.kg;
+        }
+      }
+      startRest2((exDef(S.draft.sid, de.id) || {}).rest || 90);
+    }
+    row.classList.toggle("ok", st.done);
+    touch2();
+  }, move2 = function(ei, dir) {
+    const d = S.draft, j = ei + dir;
+    if (j < 0 || j >= d.ex.length) return;
+    [d.ex[ei], d.ex[j]] = [d.ex[j], d.ex[ei]];
+    S.order[d.sid] = d.ex.map((x) => x.id);
+    touch2();
+    render2();
+    const el = document.getElementById("ex" + j);
+    if (el) el.scrollIntoView({ block: "center" });
+  }, reCard2 = function(ei) {
+    const el = document.getElementById("ex" + ei);
+    if (el) el.outerHTML = exCard2(ei);
+  }, calcOut2 = function() {
+    const kg = pn(document.getElementById("calc-kg").value), r = pn(document.getElementById("calc-reps").value), rir = pn(document.getElementById("calc-rir").value) || 0;
+    lastCalc = kg > 0 && r > 0 && r <= 12 ? kg * (1 + (r + rir) / 30) : 0;
+    document.getElementById("calc-out").textContent = lastCalc ? "\u2248 " + f1(lastCalc) + " kg" : "\u2013";
+  }, pickSheet2 = function() {
+    const p = S.pos;
+    sheet2('<h2>S\xE9ances de la rotation</h2><p class="sub">S\u2019il faut en sauter une, saute \xC9paules & Bras.</p>'.concat(SESS.map((s, i) => {
+      const d = p.done[i];
+      return '<div class="pk"><span><b>'.concat(i + 1, ". ").concat(esc(s.name), "</b><small>").concat(d === 1 ? "Faite" : d === 2 ? "Pass\xE9e" : esc(s.sub), "</small></span>").concat(d ? "" : '<span class="pkb"><button class="btn sm" data-act="start" data-i="'.concat(i, '">Faire</button><button class="ghost" data-act="skip" data-i="').concat(i, '">Passer</button></span>'), "</div>");
+    }).join(""), '<button class="link" data-act="close">Fermer</button>'));
+  }, finSheet2 = function() {
+    const d = S.draft, n = d.ex.reduce((a, e) => a + e.sets.filter((x) => x.done).length, 0), t = d.ex.reduce((a, e) => a + e.sets.length, 0);
+    sheet2('<h2>Terminer la s\xE9ance ?</h2><p class="sub">'.concat(n, " s\xE9rie").concat(n > 1 ? "s" : "", " valid\xE9e").concat(n > 1 ? "s" : "", " sur ").concat(t, ". Seules les s\xE9ries coch\xE9es sont enregistr\xE9es.</p>").concat(n ? '<button class="btn" data-act="save">Enregistrer la s\xE9ance</button>' : "", '<button class="ghost wide-b" data-act="close">Continuer la s\xE9ance</button><button class="danger wide-b" data-act="discard">Abandonner sans enregistrer</button>'));
+  };
+  var orderedEx = orderedEx2, sanitize = sanitize2, loadLocal = loadLocal2, saveLocal = saveLocal2, q = q2, touch = touch2, pushW = pushW2, delW = delW2, lastW = lastW2, lpInfo = lpInfo2, target = target2, startSession = startSession2, nextIdx = nextIdx2, markDone = markDone2, advance = advance2, finish = finish2, nextBlock = nextBlock2, addWeight = addWeight2, grid = grid2, blockEndCard = blockEndCard2, vHome = vHome2, vPlan = vPlan2, exCard = exCard2, vWork = vWork2, bwAt = bwAt2, seriesFor = seriesFor2, refFor = refFor2, drawChart = drawChart2, observeCharts = observeCharts2, bodyStats = bodyStats2, chartCard = chartCard2, weeks = weeks2, vProg = vProg2, vHist = vHist2, vSet = vSet2, nav = nav2, render = render2, sheet = sheet2, closeSheet = closeSheet2, toast = toast2, startRest = startRest2, tickRest = tickRest2, check = check2, move = move2, reCard = reCard2, calcOut = calcOut2, pickSheet = pickSheet2, finSheet = finSheet2;
+  const SCHEME = {
+    squat: { 1: [4, 5, 75, "75"], 2: [4, 4, 80, "80"], 3: [3, 3, 85, "85"], D: [3, 3, 70, "70"] },
+    bench: { 1: [4, 3, 82.5, "82,5"], 2: [4, 3, 85, "85"], 3: [4, 2, 89, "88\u201390"], D: [3, 3, 70, "70"] },
+    deadlift: { 1: [3, 5, 75, "75"], 2: [3, 4, 80, "80"], 3: [3, 3, 85, "85"], D: [2, 3, 70, "70"] }
+  };
+  const LIFT = { squat: "Squat", bench: "Bench", deadlift: "Deadlift" };
+  const MU = { pecs: "Pecs", dos: "Dos", quads: "Quadriceps", ischios: "Ischios", deltlat: "Delto\xEFdes lat\xE9raux", deltant: "Delto\xEFdes avant", deltpost: "Delto\xEFdes post.", triceps: "Triceps", biceps: "Biceps", mollets: "Mollets", add: "Adducteurs", abd: "Abducteurs", abdos: "Abdos" };
+  const SESS = [
+    { id: "LA", name: "Lower A", sub: "Squat lourd", ex: [
+      { id: "squat", name: "Squat", lp: { sets: 3, reps: 3, start: 82.5 }, rest: 240, mu: ["quads"], note: "Progression lin\xE9aire \xB7 RPE 9 max : arr\xEAte la s\xE9rie plut\xF4t que de rater une rep" },
+      { id: "rdl", name: "RDL barre", sets: 3, reps: [8, 10], rest: 150, mu: ["ischios"], note: "2\u20133 reps en r\xE9serve" },
+      { id: "bss", name: "Split squat bulgare", sets: 3, reps: [8, 10], rest: 120, mu: ["quads"], note: "Par jambe" },
+      { id: "legcurl", name: "Leg curl assis", sets: 3, reps: [10, 12], rest: 90, mu: ["ischios"] },
+      { id: "lat", name: "\xC9l\xE9vations lat\xE9rales", sets: 3, reps: [12, 20], rest: 75, mu: ["deltlat"], note: "\xC9paules fra\xEEches : amplitude compl\xE8te" },
+      { id: "abd", name: "Abduction machine", sets: 3, reps: [12, 20], rest: 75, mu: ["abd"] },
+      { id: "calf", name: "Mollets debout", sets: 3, reps: [12, 15], rest: 75, mu: ["mollets"], note: "En superset avec le rollout" },
+      { id: "rollout", name: "Rollout \xE0 la barre", sets: 3, reps: [8, 12], rest: 60, mu: ["abdos"], note: "Fessiers serr\xE9s, bassin rentr\xE9, dos jamais creus\xE9" }
+    ] },
+    { id: "UA", name: "Upper A", sub: "Bench lourd \xB7 tractions \xB7 dips", ex: [
+      { id: "cablerow", name: "Rowing poulie", sets: 3, reps: [8, 12], rest: 120, mu: ["dos"] },
+      { id: "bench", name: "Bench", main: "bench", rest: 240, mu: ["pecs"], note: "Repos 3\u20135 min, RPE cible 7\u20138" },
+      { id: "pullup", name: "Tractions lest\xE9es (l\xE9ger)", sets: 3, reps: [8, 10], rest: 150, lest: 1, mu: ["dos"] },
+      { id: "dips", name: "Dips lest\xE9s", sets: 3, reps: [5, 8], rest: 180, lest: 1, mu: ["pecs", "triceps"], note: "Bras parall\xE8le au sol au plus bas, buste pench\xE9" },
+      { id: "pullover", name: "Pullover poulie", sets: 2, reps: [10, 15], rest: 90, mu: ["dos"] },
+      { id: "smithinc", name: "D\xE9velopp\xE9 inclin\xE9 Smith machine", sets: 3, reps: [8, 10], rest: 120, mu: ["pecs"] }
+    ] },
+    { id: "EB", name: "\xC9paules & Bras", sub: "Bench l\xE9ger \xB7 hypertrophie", ex: [
+      { id: "benchp", name: "Bench pause", pct: ["bench", 72.5], sets: 3, reps: [3, 3], rest: 150, mu: ["pecs"], note: "L\xE9ger, RPE 6\u20137, pour la technique" },
+      { id: "lat", name: "\xC9l\xE9vations lat\xE9rales machine", sets: 4, reps: [10, 15], rest: 75, mu: ["deltlat"], note: "Derni\xE8re s\xE9rie en d\xE9gressif" },
+      { id: "rear", name: "Oiseau machine", sets: 3, reps: [15, 20], rest: 75, mu: ["deltpost"] },
+      { id: "dbcurl", name: "Curl halt\xE8res", sets: 3, reps: [8, 12], rest: 75, mu: ["biceps"] },
+      { id: "skull", name: "Skullcrusher", sets: 3, reps: [8, 12], rest: 90, mu: ["triceps"], note: "Barre l\xE9g\xE8rement derri\xE8re la t\xEAte ; corde si les coudes tirent" },
+      { id: "crunch", name: "Crunch machine", sets: 3, reps: [10, 15], rest: 60, mu: ["abdos"] }
+    ] },
+    { id: "LB", name: "Lower B", sub: "Deadlift", ex: [
+      { id: "deadlift", name: "Deadlift", lp: { sets: 3, reps: 5, start: 85 }, rest: 240, mu: [], note: "Progression lin\xE9aire \xB7 arr\xEAt au sol \xE0 chaque rep \xB7 RPE 9 max" },
+      { id: "squatp", name: "Squat pause", lp: { sets: 5, reps: 5, start: 67.5 }, rest: 180, mu: ["quads"], note: "Progression lin\xE9aire \xB7 plus l\xE9ger, position et technique" },
+      { id: "legext", name: "Leg extension", sets: 3, reps: [10, 15], rest: 75, mu: ["quads"] },
+      { id: "lyingcurl", name: "Leg curl allong\xE9", sets: 3, reps: [10, 12], rest: 90, mu: ["ischios"] },
+      { id: "add", name: "Adducteurs machine", sets: 3, reps: [10, 15], rest: 75, mu: ["add"] },
+      { id: "calf", name: "Mollets debout", sets: 3, reps: [12, 15], rest: 75, mu: ["mollets"] }
+    ] },
+    { id: "UB", name: "Upper B", sub: "Bench volume \xB7 tractions lourdes \xB7 strict press", ex: [
+      { id: "cablerow", name: "Rowing poulie", sets: 3, reps: [8, 12], rest: 120, mu: ["dos"] },
+      { id: "bench", name: "Bench 5\xD75", lp: { sets: 5, reps: 5, start: 80 }, rest: 180, mu: ["pecs"], note: "Progression lin\xE9aire \xB7 RPE 10 seulement sur la derni\xE8re s\xE9rie" },
+      { id: "pullup", name: "Tractions lest\xE9es (lourd)", sets: 4, reps: [4, 6], rest: 180, lest: 1, mu: ["dos"] },
+      { id: "strict", name: "Strict press", sets: 3, reps: [5, 8], rest: 150, mu: ["deltant"], note: "RPE 7, priorit\xE9 \xE0 la technique (temporaire)" },
+      { id: "fly", name: "\xC9cart\xE9s", sets: 3, reps: [10, 15], rest: 75, mu: ["pecs"] },
+      { id: "rope", name: "Extension triceps \xE0 la corde", sets: 3, reps: [10, 15], rest: 75, mu: ["triceps"] }
+    ] }
+  ];
+  const SHORT = { LA: "LA", UA: "UA", EB: "\xC9&B", LB: "LB", UB: "UB" };
+  const ICON = {
+    home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>',
+    plan: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 10v11M15 10v11"/></svg>',
+    hist: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    prog: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M5 15l4-4 4 3 6-7"/></svg>',
+    set: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h3M13 17h7"/><circle cx="16" cy="7" r="2.5"/><circle cx="10" cy="17" r="2.5"/></svg>',
+    back: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+    up: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>',
+    down: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',
+    chk: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>'
+  };
+  const KEY = "pbstreet-v1", DAY = 864e5;
+  const def = () => ({ v: 4, lpStart: {}, maxes: { squat: 100, bench: 95, deadlift: 115 }, start5: 80, pos: { block: 1, rot: 1, done: [0, 0, 0, 0, 0], deload: false }, since: 0, draft: null, tip: true, blockEnd: false, order: {}, body: [{ t: Date.parse("2026-11-24T12:00:00"), kg: 75 }], goal: 80, updatedAt: 0 });
+  let mig = false, S = def(), W = [], view = "home", openW = null, sync = "local", R = null, rest = null, restI = null, lastCalc = 0;
+  const esc = (s) => String(s != null ? s : "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const r25 = (x) => Math.round(x / 2.5) * 2.5;
+  const fk = (x) => {
+    const n = +x;
+    return Number.isFinite(n) && String(x) !== "" && x !== null ? String(Math.round(n * 100) / 100).replace(".", ",") : "";
+  };
+  const f1 = (x) => String(Math.round(x * 10) / 10).replace(".", ",");
+  const sg = (x) => (x > 0 ? "+" : x < 0 ? "\u2212" : "") + f1(Math.abs(x));
+  const pn = (s) => {
+    const n = parseFloat(String(s != null ? s : "").replace(",", "."));
+    return Number.isFinite(n) ? n : null;
+  };
+  const e1 = (kg, reps, rpe) => {
+    kg = +kg;
+    reps = +reps;
+    if (!(kg > 0) || !(reps > 0) || reps > 12) return 0;
+    const r = pn(rpe);
+    const rir = r ? Math.max(0, 10 - r) : 0;
+    return kg * (1 + (reps + rir) / 30);
+  };
+  const sess = (id) => SESS.find((s) => s.id === id);
+  const exDef = (sid, id) => {
+    const s = sess(sid);
+    return s ? s.ex.find((e) => e.id === id) : null;
+  };
+  const rotKey = () => S.pos.deload ? "D" : S.pos.rot;
+  const two = (n) => String(n).padStart(2, "0");
+  const dur = (sec) => {
+    sec = Math.max(0, sec | 0);
+    const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+    return h ? "".concat(h, ":").concat(two(m), ":").concat(two(s)) : "".concat(m, ":").concat(two(s));
+  };
+  const dlong = (t) => new Date(t).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" });
+  const dshort = (t) => new Date(t).toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
+  const isoDay = (t) => {
+    const d = new Date(t);
+    return d.getFullYear() + "-" + two(d.getMonth() + 1) + "-" + two(d.getDate());
+  };
+  const clone = (o) => JSON.parse(JSON.stringify(o));
+  const bodySorted = () => (Array.isArray(S.body) ? S.body : []).filter((x) => x && +x.kg > 0).slice().sort((a, b) => a.t - b.t);
+  let chain = Promise.resolve(), stT = null;
+  async function initRemote() {
+    try {
+      if (!window.claude || !window.claude.use) {
+        if (mig) {
+          mig = false;
+          touch2();
+        }
+        return;
+      }
+      const db = await window.claude.use("db");
+      const us = await window.claude.use("user");
+      if (!db || !us) {
+        if (mig) {
+          mig = false;
+          touch2();
+        }
+        return;
+      }
+      const uid = await us.id();
+      if (!uid) {
+        if (mig) {
+          mig = false;
+          touch2();
+        }
+        return;
+      }
+      const st = db.doc("data/users/" + uid + "/state");
+      const wc = db.doc("data/users/" + uid + "/log").collection("workouts");
+      const to = new Promise((_, rej) => setTimeout(() => rej({ code: "timeout" }), 1e4));
+      const [rs, ws] = await Promise.race([Promise.all([st.get(), wc.get()]), to]);
+      R = { st, wc };
+      const rd = rs.exists ? rs.data() : null;
+      if (rd && (+rd.updatedAt || 0) > (+S.updatedAt || 0)) {
+        S = Object.assign(def(), clone(rd));
+        sanitize2();
+      } else {
+        const b = clone(S);
+        q2(() => st.set(b));
+      }
+      const have = new Set(W.map((w) => w.id)), remote = /* @__PURE__ */ new Set();
+      ws.docs.forEach((d) => {
+        remote.add(d.id);
+        if (!have.has(d.id)) {
+          const x = d.data();
+          if (x && Array.isArray(x.ex)) W.push(clone(x));
+        }
+      });
+      W.forEach((w) => {
+        if (!remote.has(w.id)) {
+          const b = clone(w);
+          q2(() => wc.doc(b.id).set(b));
+        }
+      });
+      W.sort((a, b) => a.ts - b.ts);
+      sync = "cloud";
+      saveLocal2();
+      if (mig) {
+        mig = false;
+        touch2();
+      }
+      if (view !== "work") render2();
+    } catch (e) {
+      sync = "local";
+      if (mig) {
+        mig = false;
+        touch2();
+      }
+      if (view !== "work") render2();
+    }
+  }
+  const ro = window.ResizeObserver ? new ResizeObserver((es) => {
+    for (const en of es) drawChart2(en.target);
+  }) : null;
+  let tT = null;
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-act]");
+    if (!b || b.disabled) return;
+    const a = b.dataset.act;
+    if (a === "nav") {
+      view = b.dataset.v;
+      render2();
+      window.scrollTo(0, 0);
+    } else if (a === "start") startSession2(+b.dataset.i);
+    else if (a === "resume") {
+      view = "work";
+      render2();
+      window.scrollTo(0, 0);
+    } else if (a === "home") {
+      view = "home";
+      render2();
+      window.scrollTo(0, 0);
+    } else if (a === "pick") pickSheet2();
+    else if (a === "skip") {
+      closeSheet2();
+      markDone2(+b.dataset.i, 2);
+      touch2();
+      render2();
+      toast2("S\xE9ance pass\xE9e");
+    } else if (a === "chk") check2(b);
+    else if (a === "up") move2(+b.dataset.e, -1);
+    else if (a === "down") move2(+b.dataset.e, 1);
+    else if (a === "add") {
+      const de = S.draft.ex[+b.dataset.e], l = de.sets[de.sets.length - 1] || { kg: "", reps: "" };
+      de.sets.push({ kg: l.kg, reps: l.reps, rpe: "", done: false });
+      touch2();
+      reCard2(+b.dataset.e);
+    } else if (a === "rm") {
+      S.draft.ex[+b.dataset.e].sets.pop();
+      touch2();
+      reCard2(+b.dataset.e);
+    } else if (a === "fin") finSheet2();
+    else if (a === "save") {
+      closeSheet2();
+      finish2();
+    } else if (a === "discard") {
+      closeSheet2();
+      S.draft = null;
+      rest = null;
+      touch2();
+      view = "home";
+      render2();
+      toast2("S\xE9ance abandonn\xE9e");
+    } else if (a === "close") closeSheet2();
+    else if (a === "rminus") {
+      if (rest) {
+        rest.end -= 15e3;
+        tickRest2();
+      }
+    } else if (a === "rplus") {
+      if (rest) {
+        rest.end += 15e3;
+        rest.tot += 15;
+        tickRest2();
+      }
+    } else if (a === "rskip") {
+      rest = null;
+      tickRest2();
+    } else if (a === "tipok") {
+      S.tip = false;
+      touch2();
+      render2();
+    } else if (a === "bwquick") {
+      addWeight2(pn(document.getElementById("bw-quick").value), Date.now());
+    } else if (a === "bwadd") {
+      const dv = document.getElementById("bw-date").value;
+      const t = dv ? Date.parse(dv + "T12:00:00") : Date.now();
+      addWeight2(pn(document.getElementById("bw-kg").value), Number.isFinite(t) ? t : Date.now());
+    } else if (a === "bwdel") {
+      const t = +b.dataset.t;
+      S.body = bodySorted().filter((x) => +x.t !== t);
+      touch2();
+      render2();
+      toast2("Pes\xE9e supprim\xE9e");
+    } else if (a === "resetorder") {
+      S.order = {};
+      touch2();
+      toast2("Ordre d\u2019origine r\xE9tabli");
+    } else if (a === "deload") sheet2('<h2>Lancer un deload ?</h2><p class="sub">La rotation en cours s\u2019arr\xEAte. Tu fais une rotation l\xE9g\xE8re (m\xEAmes s\xE9ances, moins de s\xE9ries, 70 % sur les gros mouvements), puis un nouveau bloc d\xE9marre.</p><button class="btn" data-act="deloadgo">Lancer le deload</button><button class="ghost wide-b" data-act="close">Annuler</button>');
+    else if (a === "deloadgo") {
+      closeSheet2();
+      S.pos.deload = true;
+      S.pos.done = [0, 0, 0, 0, 0];
+      S.blockEnd = false;
+      touch2();
+      render2();
+      toast2("Deload lanc\xE9");
+    } else if (a === "nextblock") nextBlock2(false);
+    else if (a === "deloadfirst") nextBlock2(true);
+    else if (a === "w") {
+      openW = openW === b.dataset.id ? null : b.dataset.id;
+      render2();
+    } else if (a === "wdel") sheet2('<h2>Supprimer cette s\xE9ance ?</h2><p class="sub">Elle dispara\xEEt de l\u2019historique et des courbes.</p><button class="danger wide-b" data-act="wdelgo" data-id="'.concat(esc(b.dataset.id), '">Supprimer</button><button class="ghost wide-b" data-act="close">Annuler</button>'));
+    else if (a === "wdelgo") {
+      closeSheet2();
+      delW2(b.dataset.id);
+      render2();
+      toast2("S\xE9ance supprim\xE9e");
+    } else if (a === "calcuse") {
+      if (lastCalc > 0) {
+        const l = document.getElementById("calc-lift").value;
+        S.maxes[l] = r25(lastCalc);
+        touch2();
+        render2();
+        toast2(LIFT[l] + " : max \xE0 " + fk(S.maxes[l]) + " kg");
+      } else toast2("Remplis charge et reps");
+    } else if (a === "pos") {
+      const bl = parseInt(document.getElementById("pos-block").value, 10), r = document.getElementById("pos-rot").value;
+      const p = S.pos;
+      p.block = bl > 0 ? bl : p.block;
+      if (r === "D") p.deload = true;
+      else {
+        p.deload = false;
+        p.rot = +r;
+      }
+      p.done = SESS.map((_, i) => document.getElementById("pos-d" + i).checked ? p.done[i] || 1 : 0);
+      S.blockEnd = false;
+      if (p.done.every((x) => x)) p.done = [0, 0, 0, 0, 0];
+      touch2();
+      render2();
+      toast2("Position enregistr\xE9e");
+    } else if (a === "copy") {
+      const txt = JSON.stringify({ state: S, workouts: W });
+      const ta = document.getElementById("data");
+      try {
+        navigator.clipboard.writeText(txt).then(() => toast2("Donn\xE9es copi\xE9es"), () => {
+          ta.value = txt;
+          ta.select();
+          toast2("S\xE9lectionne et copie le texte");
+        });
+      } catch (err) {
+        ta.value = txt;
+        ta.select();
+        toast2("S\xE9lectionne et copie le texte");
+      }
+    } else if (a === "import") {
+      try {
+        const j = JSON.parse(document.getElementById("data").value);
+        if (!j || !j.state || !Array.isArray(j.workouts)) throw 0;
+        S = Object.assign(def(), j.state);
+        sanitize2();
+        W = j.workouts.filter((w) => w && w.id && Array.isArray(w.ex));
+        W.sort((x, y) => x.ts - y.ts);
+        touch2();
+        if (R) W.forEach((w) => {
+          const c = clone(w);
+          q2(() => R.wc.doc(c.id).set(c));
+        });
+        render2();
+        toast2("Donn\xE9es import\xE9es");
+      } catch (err) {
+        toast2("Sauvegarde illisible");
+      }
+    } else if (a === "reset") sheet2('<h2>Tout r\xE9initialiser ?</h2><p class="sub">Toutes tes s\xE9ances, pes\xE9es et r\xE9glages sont effac\xE9s. Copie tes donn\xE9es avant si tu veux les garder.</p><button class="danger wide-b" data-act="resetgo">Tout effacer</button><button class="ghost wide-b" data-act="close">Annuler</button>');
+    else if (a === "resetgo") {
+      closeSheet2();
+      const ids = W.map((w) => w.id);
+      S = def();
+      W = [];
+      rest = null;
+      touch2();
+      if (R) ids.forEach((id) => q2(() => R.wc.doc(id).delete()));
+      view = "home";
+      render2();
+      toast2("R\xE9initialis\xE9");
+    }
+  });
+  document.addEventListener("input", (e) => {
+    const i = e.target;
+    const row = i.closest && i.closest(".set");
+    if (row && S.draft) {
+      S.draft.ex[+row.dataset.e].sets[+row.dataset.s][i.dataset.f] = i.value;
+      touch2();
+      return;
+    }
+    if (i.id && i.id.startsWith("calc-")) calcOut2();
+  });
+  document.addEventListener("change", (e) => {
+    const i = e.target;
+    if (i.id === "calc-lift") return;
+    if (i.dataset && i.dataset.max) {
+      const v = pn(i.value);
+      if (v > 0) {
+        if (i.dataset.max === "start5") S.start5 = v;
+        else S.maxes[i.dataset.max] = v;
+        touch2();
+        toast2("Enregistr\xE9");
+      }
+    } else if (i.dataset && i.dataset.goal) {
+      const v = pn(i.value);
+      if (v > 20) {
+        S.goal = v;
+        touch2();
+        render2();
+        toast2("Objectif enregistr\xE9");
+      }
+    }
+  });
+  setInterval(() => {
+    const el = document.getElementById("elap");
+    if (el && S.draft) el.textContent = dur((Date.now() - S.draft.start) / 1e3);
+  }, 1e3);
+  loadLocal2();
+  render2();
+  initRemote();
+}
+</script>
+</body>
+</html>
