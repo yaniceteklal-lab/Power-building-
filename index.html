@@ -429,6 +429,7 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
   }, vHome2 = function() {
     const nx = nextIdx2(), i = sel === null ? nx : sel, s = SESS[i];
     let h = '<header class="top"><div><p class="meta">' + (W.length ? W.length + " s\xE9ance" + (W.length > 1 ? "s" : "") + " enregistr\xE9e" + (W.length > 1 ? "s" : "") : "Pr\xEAt \xE0 d\xE9marrer") + "</p><h1>Powerbuilding Street</h1></div></header>";
+    if (newVer) h += '<div class="card" style="border:1px solid var(--blue)"><p class="k">Nouvelle version disponible</p><p class="sub" style="margin:0">Tes s\xE9ances sont conserv\xE9es.</p><button class="btn" data-act="update">Mettre \xE0 jour</button></div>';
     if (S.deload) h += '<div class="banner">Mode deload : m\xEAmes charges, moiti\xE9 des s\xE9ries. D\xE9sactive-le dans R\xE9glages.</div>';
     if (S.draft) {
       const ds = sess(S.draft.sid);
@@ -755,8 +756,19 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
     sheet2('<h2>Terminer la s\xE9ance ?</h2><p class="sub">' + n + " s\xE9rie" + (n > 1 ? "s" : "") + " valid\xE9e" + (n > 1 ? "s" : "") + " sur " + t + ". Seules les s\xE9ries coch\xE9es sont enregistr\xE9es.</p>" + pre + (n ? '<button class="btn" data-act="save">Enregistrer la s\xE9ance</button>' : "") + '<button class="ghost wide-b" data-act="close">Continuer la s\xE9ance</button><button class="danger wide-b" data-act="discard">Abandonner sans enregistrer</button>');
   }, exportTxt2 = function() {
     return JSON.stringify({ state: S, workouts: W });
+  }, checkVersion2 = function() {
+    try {
+      fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.ok ? r.json() : null).then((j) => {
+        if (j && j.v && j.v !== VERSION && !newVer) {
+          newVer = j.v;
+          if (view !== "work") render2();
+        }
+      }).catch(() => {
+      });
+    } catch (e) {
+    }
   };
-  var orderedEx = orderedEx2, sanitize = sanitize2, loadLocal = loadLocal2, saveLocal = saveLocal2, touch = touch2, exResult = exResult2, lpHist = lpHist2, lpNext = lpNext2, statusChip = statusChip2, triesText = triesText2, lpModes = lpModes2, baseIdx = baseIdx2, nextIdx = nextIdx2, markTour = markTour2, lastDone = lastDone2, lastW = lastW2, accTarget = accTarget2, lpTargetOf = lpTargetOf2, startSession = startSession2, setMode = setMode2, finish = finish2, addWeight = addWeight2, tourActs = tourActs2, vHome = vHome2, vPlan = vPlan2, exCard = exCard2, vWork = vWork2, bwAt = bwAt2, seriesFor = seriesFor2, refFor = refFor2, drawChart = drawChart2, observeCharts = observeCharts2, bodyStats = bodyStats2, chartCard = chartCard2, weeks = weeks2, vProg = vProg2, resChip = resChip2, vHist = vHist2, vSet = vSet2, nav = nav2, render = render2, sheet = sheet2, closeSheet = closeSheet2, toast = toast2, startRest = startRest2, tickRest = tickRest2, check = check2, move = move2, reCard = reCard2, calcOut = calcOut2, finSheet = finSheet2, exportTxt = exportTxt2;
+  var orderedEx = orderedEx2, sanitize = sanitize2, loadLocal = loadLocal2, saveLocal = saveLocal2, touch = touch2, exResult = exResult2, lpHist = lpHist2, lpNext = lpNext2, statusChip = statusChip2, triesText = triesText2, lpModes = lpModes2, baseIdx = baseIdx2, nextIdx = nextIdx2, markTour = markTour2, lastDone = lastDone2, lastW = lastW2, accTarget = accTarget2, lpTargetOf = lpTargetOf2, startSession = startSession2, setMode = setMode2, finish = finish2, addWeight = addWeight2, tourActs = tourActs2, vHome = vHome2, vPlan = vPlan2, exCard = exCard2, vWork = vWork2, bwAt = bwAt2, seriesFor = seriesFor2, refFor = refFor2, drawChart = drawChart2, observeCharts = observeCharts2, bodyStats = bodyStats2, chartCard = chartCard2, weeks = weeks2, vProg = vProg2, resChip = resChip2, vHist = vHist2, vSet = vSet2, nav = nav2, render = render2, sheet = sheet2, closeSheet = closeSheet2, toast = toast2, startRest = startRest2, tickRest = tickRest2, check = check2, move = move2, reCard = reCard2, calcOut = calcOut2, finSheet = finSheet2, exportTxt = exportTxt2, checkVersion = checkVersion2;
   const LIFT = { squat: "Squat", bench: "Bench", deadlift: "Deadlift" };
   const MU = { pecs: "Pecs", dos: "Dos", quads: "Quadriceps", ischios: "Ischios", deltlat: "Delto\xEFdes lat\xE9raux", deltant: "Delto\xEFdes avant", deltpost: "Delto\xEFdes post.", triceps: "Triceps", biceps: "Biceps", mollets: "Mollets", add: "Adducteurs", abd: "Abducteurs", abdos: "Abdos" };
   const SESS = [
@@ -816,7 +828,8 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
     chk: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>'
   };
   const LPLIST = [["LA", "squat", "Squat"], ["UA", "bench", "Bench lourd"], ["UB", "bench", "Bench 5\xD75"], ["LB", "deadlift", "Deadlift"], ["LB", "squatp", "Squat pause"]];
-  const KEY = "pbstreet-v1", DAY = 864e5;
+  const KEY = "pbstreet-v1", DAY = 864e5, VERSION = "2026-12-19-4";
+  let newVer = null;
   const def = () => ({ v: 5, tour: { n: 1, marks: {} }, lpStart: {}, inc: {}, deload: false, maxes: { squat: 100, bench: 97.5, deadlift: 122.5 }, start5: 80, draft: null, order: {}, body: [], goal: 80, updatedAt: 0 });
   let S = def(), W = [], view = "home", openW = null, rest = null, restI = null, lastCalc = 0, sel = null;
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -876,6 +889,9 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
     } else if (a === "sel") {
       sel = +D("i");
       render2();
+    } else if (a === "update") {
+      touch2();
+      location.replace(location.pathname + "?v=" + encodeURIComponent(newVer));
     } else if (a === "skiptour") {
       const k = +D("i"), nt = markTour2(SESS[k].id, "skip");
       sel = null;
@@ -1075,6 +1091,10 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
   }, 1e3);
   loadLocal2();
   render2();
+  checkVersion2();
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) checkVersion2();
+  });
 }
 </script>
 </body>
