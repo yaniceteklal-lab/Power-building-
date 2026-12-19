@@ -277,6 +277,7 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
 <div id="app"></div>
 <div id="sheet" hidden></div>
 <div id="toast" role="status"></div>
+<input type="file" id="pickbk" tabindex="-1" aria-hidden="true" style="position:fixed;left:-200px;top:0;width:1px;height:1px;opacity:0">
 <input type="file" id="pick" accept="image/*,video/*" tabindex="-1" aria-hidden="true" style="position:fixed;left:-200px;top:0;width:1px;height:1px;opacity:0">
 <script>{
   let exName2 = function(id) {
@@ -457,6 +458,14 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
       }), { threshold: 0.1 });
       vs.forEach((v) => vio.observe(v));
     } else vs.forEach(go);
+  }, readAs2 = function(blob, how) {
+    return new Promise((res, rej) => {
+      const fr = new FileReader();
+      fr.onload = () => res(fr.result);
+      fr.onerror = () => rej(fr.error);
+      if (how === "text") fr.readAsText(blob);
+      else fr.readAsArrayBuffer(blob);
+    });
   }, fixVid2 = function(k) {
     const m = MED[k];
     if (!m || m.type !== "vid" || VFIX[k]) return;
@@ -1061,9 +1070,9 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
     if (bs) {
       const toGo = goal - bs.last.kg;
       if (bs.rate !== null) {
-        const mo = bs.rate * 30.4 / 7;
-        status = toGo > 0 ? mo > 1.5 ? '<span style="color:var(--amber)">Plus rapide que conseill\xE9.</span>' : mo < 0.4 ? '<span style="color:var(--amber)">Plus lent que conseill\xE9.</span>' : '<span style="color:var(--green)">Dans la zone conseill\xE9e.</span>' : "";
-        bodyTxt = '<div class="stats"><div><small>Actuel</small><b>' + f1(bs.last.kg) + " kg</b></div><div><small>Depuis le " + esc(dshort(bs.first.t)) + "</small><b>" + sg(bs.delta) + " kg</b></div><div><small>Rythme (5 sem.)</small><b>" + sg(mo) + " kg/mois</b></div><div><small>Objectif " + fk(goal) + " kg</small><b>" + (toGo <= 0 ? "Atteint" : bs.rate > 0.02 ? "\u2248 " + Math.ceil(toGo / bs.rate) + " sem." : "\u2013") + "</b></div></div>";
+        const mo2 = bs.rate * 30.4 / 7;
+        status = toGo > 0 ? mo2 > 1.5 ? '<span style="color:var(--amber)">Plus rapide que conseill\xE9.</span>' : mo2 < 0.4 ? '<span style="color:var(--amber)">Plus lent que conseill\xE9.</span>' : '<span style="color:var(--green)">Dans la zone conseill\xE9e.</span>' : "";
+        bodyTxt = '<div class="stats"><div><small>Actuel</small><b>' + f1(bs.last.kg) + " kg</b></div><div><small>Depuis le " + esc(dshort(bs.first.t)) + "</small><b>" + sg(bs.delta) + " kg</b></div><div><small>Rythme (5 sem.)</small><b>" + sg(mo2) + " kg/mois</b></div><div><small>Objectif " + fk(goal) + " kg</small><b>" + (toGo <= 0 ? "Atteint" : bs.rate > 0.02 ? "\u2248 " + Math.ceil(toGo / bs.rate) + " sem." : "\u2013") + "</b></div></div>";
       } else bodyTxt = '<div class="stats"><div><small>Actuel</small><b>' + f1(bs.last.kg) + " kg</b></div><div><small>Reste</small><b>" + sg(toGo) + " kg</b></div></div>";
     }
     const blist = bodySorted().slice(-5).reverse().map((x) => '<div class="wl"><span>' + esc(dlong(x.t)) + "</span><span><b>" + f1(x.kg) + ' kg</b><button class="x" data-act="bwdel" data-t="' + esc(x.t) + '" aria-label="Supprimer la pes\xE9e">\u2715</button></span></div>').join("");
@@ -1103,7 +1112,7 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
     return '<header class="top"><div><h1>R\xE9glages</h1></div></header><section class="card"><h2>Mouvements principaux</h2><p class="sub">Saut de charge apr\xE8s une r\xE9ussite, et correction de la charge si besoin (\xE7a remet le compteur d\u2019\xE9checs \xE0 z\xE9ro).</p>' + LPLIST.map(([sid, id, nm]) => {
       const key = sid + "." + id, n = lpNext2(sid, exDef(sid, id));
       return '<div class="row"><span><b>' + nm + '</b><br><small style="color:var(--mute);white-space:nowrap">prochaine : ' + fk(n.kg) + ' kg</small></span><span class="in"><select data-inc="' + key + '" aria-label="Saut ' + nm + '" style="width:96px;margin-right:6px"><option value="2.5"' + (incOf(key) === 2.5 ? " selected" : "") + '>+2,5</option><option value="1.25"' + (incOf(key) === 1.25 ? " selected" : "") + '>+1,25</option><option value="5"' + (incOf(key) === 5 ? " selected" : "") + '>+5</option></select><button class="ghost" data-act="fixlp" data-k="' + key + '" data-n="' + nm + '">Corriger</button></span></div>';
-    }).join("") + '</section><section class="card"><h2>Mode deload</h2><label class="row" style="border:0"><span>S\xE9ances l\xE9g\xE8res : m\xEAmes charges, moiti\xE9 des s\xE9ries. N\u2019avance pas la progression.</span><input type="checkbox" id="deload"' + (S.deload ? " checked" : "") + '></label></section><section class="card"><h2>Calculer mon max</h2><label class="row"><span>Mouvement</span><select id="calc-lift">' + ["squat", "bench", "deadlift"].map((l) => '<option value="' + l + '">' + LIFT[l] + "</option>").join("") + '</select></label><label class="row"><span>Charge (kg)</span><input id="calc-kg" inputmode="decimal" placeholder="100"></label><label class="row"><span>Reps faites</span><input id="calc-reps" inputmode="numeric" placeholder="3"></label><label class="row"><span>Reps en r\xE9serve</span><input id="calc-rir" inputmode="numeric" placeholder="2"></label><div class="calc"><b id="calc-out">\u2013</b></div></section><section class="card"><h2>Photos et vid\xE9os de fond</h2><p class="sub">Ajoute-les avec l\u2019appareil photo sur l\u2019accueil (pour la s\xE9ance) ou sur un exercice pendant la s\xE9ance. Vid\xE9os : 60 secondes max, en boucle et sans le son. Elles restent sur ce t\xE9l\xE9phone, hors de la sauvegarde copi\xE9e.</p><label class="row" style="margin-top:10px"><span>Noir et blanc par d\xE9faut sur mes nouvelles photos</span><input type="checkbox" id="phfx"' + (S.phfx !== false ? " checked" : "") + '></label><label class="row"><span>Effet d\xE9cal\xE9 rouge et bleu par d\xE9faut</span><input type="checkbox" id="phed"' + (S.phed === true ? " checked" : "") + "></label>" + Object.keys(MED).map((k) => '<div class="phl"><i style="' + stillStyle2(k, "") + '"></i><span>' + esc(keyName2(k)) + (MED[k].type === "vid" ? "<small>Vid\xE9o</small>" : "") + '</span><button class="ghost" data-act="media" data-k="' + esc(k) + '">Recadrer</button></div>').join("") + '</section><section class="card"><h2>Ordre des exercices</h2><p class="sub">Tu le changes avec les fl\xE8ches pendant une s\xE9ance.</p><button class="ghost" data-act="resetorder" style="margin-top:10px">Revenir \xE0 l\u2019ordre d\u2019origine</button></section><section class="card"><h2>Sauvegarde</h2><p class="sub">Tes s\xE9ances sont enregistr\xE9es sur ce t\xE9l\xE9phone. Sauvegarde-les de temps en temps (dans une note par exemple).</p><button class="ghost wide-b" data-act="copy">Copier mes donn\xE9es</button>' + (navigator.share ? '<button class="ghost wide-b" data-act="share">Partager mes donn\xE9es</button>' : "") + '<textarea id="data" placeholder="Colle ici une sauvegarde pour l\u2019importer"></textarea><button class="ghost wide-b" data-act="import">Importer</button></section><section class="card"><button class="danger wide-b" data-act="reset" style="margin:0">Tout r\xE9initialiser</button></section>';
+    }).join("") + '</section><section class="card"><h2>Mode deload</h2><label class="row" style="border:0"><span>S\xE9ances l\xE9g\xE8res : m\xEAmes charges, moiti\xE9 des s\xE9ries. N\u2019avance pas la progression.</span><input type="checkbox" id="deload"' + (S.deload ? " checked" : "") + '></label></section><section class="card"><h2>Calculer mon max</h2><label class="row"><span>Mouvement</span><select id="calc-lift">' + ["squat", "bench", "deadlift"].map((l) => '<option value="' + l + '">' + LIFT[l] + "</option>").join("") + '</select></label><label class="row"><span>Charge (kg)</span><input id="calc-kg" inputmode="decimal" placeholder="100"></label><label class="row"><span>Reps faites</span><input id="calc-reps" inputmode="numeric" placeholder="3"></label><label class="row"><span>Reps en r\xE9serve</span><input id="calc-rir" inputmode="numeric" placeholder="2"></label><div class="calc"><b id="calc-out">\u2013</b></div></section><section class="card"><h2>Photos et vid\xE9os de fond</h2><p class="sub">Ajoute-les avec l\u2019appareil photo sur l\u2019accueil (pour la s\xE9ance) ou sur un exercice pendant la s\xE9ance. Vid\xE9os : 60 secondes max, en boucle et sans le son. Elles restent sur ce t\xE9l\xE9phone, hors de la sauvegarde copi\xE9e.</p><label class="row" style="margin-top:10px"><span>Noir et blanc par d\xE9faut sur mes nouvelles photos</span><input type="checkbox" id="phfx"' + (S.phfx !== false ? " checked" : "") + '></label><label class="row"><span>Effet d\xE9cal\xE9 rouge et bleu par d\xE9faut</span><input type="checkbox" id="phed"' + (S.phed === true ? " checked" : "") + "></label>" + Object.keys(MED).map((k) => '<div class="phl"><i style="' + stillStyle2(k, "") + '"></i><span>' + esc(keyName2(k)) + (MED[k].type === "vid" ? "<small>Vid\xE9o</small>" : "") + '</span><button class="ghost" data-act="media" data-k="' + esc(k) + '">Recadrer</button></div>').join("") + '</section><section class="card"><h2>Ordre des exercices</h2><p class="sub">Tu le changes avec les fl\xE8ches pendant une s\xE9ance.</p><button class="ghost" data-act="resetorder" style="margin-top:10px">Revenir \xE0 l\u2019ordre d\u2019origine</button></section><section class="card"><h2>Sauvegarde</h2><p class="sub">Version texte rapide, sans les photos ni les vid\xE9os : copie-la dans une note.</p><button class="ghost wide-b" data-act="copy">Copier mes donn\xE9es</button>' + (navigator.share ? '<button class="ghost wide-b" data-act="share">Partager mes donn\xE9es</button>' : "") + '<textarea id="data" placeholder="Colle ici une sauvegarde pour l\u2019importer"></textarea><button class="ghost wide-b" data-act="import">Importer</button></section><section class="card"><h2>Sauvegarde compl\xE8te</h2><p class="sub">Un fichier avec tes s\xE9ances, tes r\xE9glages, tes photos et tes vid\xE9os de fond (et leur cadrage). Enregistre-le dans Fichiers, sur iCloud Drive : il survit m\xEAme si tu supprimes l\u2019app.</p><button class="btn" data-act="fullsave">Cr\xE9er le fichier de sauvegarde</button><button class="ghost wide-b" data-act="fullload">Restaurer depuis un fichier</button></section><section class="card"><button class="danger wide-b" data-act="reset" style="margin:0">Tout r\xE9initialiser</button></section>';
   }, nav2 = function() {
     return '<nav class="nav">' + [["home", "Accueil"], ["plan", "Programme"], ["hist", "Historique"], ["prog", "Progr\xE8s"], ["set", "R\xE9glages"]].map(([k, l]) => '<button data-act="nav" data-v="' + k + '" class="' + (view === k ? "on" : "") + '">' + ICON[k] + "<span>" + l + "</span></button>").join("") + "</nav>";
   }, render2 = function() {
@@ -1221,7 +1230,7 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
     } catch (e) {
     }
   };
-  var exName = exName2, keyName = keyName2, idbOpen = idbOpen2, idbReq = idbReq2, idbAll = idbAll2, lsAll = lsAll2, lsSet = lsSet2, mPut = mPut2, mDel = mDel2, dataToBlob = dataToBlob2, urlOf = urlOf2, addMed = addMed2, dropMed = dropMed2, cropCss = cropCss2, medHTML = medHTML2, stillStyle = stillStyle2, startVideos = startVideos2, fixVid = fixVid2, canvasOut = canvasOut2, fxCanvas = fxCanvas2, loadImg = loadImg2, vidInfo = vidInfo2, pickFor = pickFor2, cropSheet = cropSheet2, cropMedia = cropMedia2, applyCrop = applyCrop2, bindCrop = bindCrop2, orderedEx = orderedEx2, sanitize = sanitize2, loadLocal = loadLocal2, saveLocal = saveLocal2, touch = touch2, exResult = exResult2, lpHist = lpHist2, lpNext = lpNext2, statusChip = statusChip2, triesText = triesText2, lpModes = lpModes2, baseIdx = baseIdx2, nextIdx = nextIdx2, markTour = markTour2, lastDone = lastDone2, lastW = lastW2, accTarget = accTarget2, lpTargetOf = lpTargetOf2, startSession = startSession2, setMode = setMode2, finish = finish2, addWeight = addWeight2, vHome = vHome2, tourActs = tourActs2, vPlan = vPlan2, exCard = exCard2, vWork = vWork2, bwAt = bwAt2, seriesFor = seriesFor2, refFor = refFor2, drawChart = drawChart2, observeCharts = observeCharts2, bodyStats = bodyStats2, chartCard = chartCard2, weeks = weeks2, vProg = vProg2, resChip = resChip2, vHist = vHist2, vSet = vSet2, nav = nav2, render = render2, sheet = sheet2, closeSheet = closeSheet2, toast = toast2, startRest = startRest2, tickRest = tickRest2, check = check2, move = move2, reCard = reCard2, calcOut = calcOut2, finSheet = finSheet2, exportTxt = exportTxt2, checkVersion = checkVersion2;
+  var exName = exName2, keyName = keyName2, idbOpen = idbOpen2, idbReq = idbReq2, idbAll = idbAll2, lsAll = lsAll2, lsSet = lsSet2, mPut = mPut2, mDel = mDel2, dataToBlob = dataToBlob2, urlOf = urlOf2, addMed = addMed2, dropMed = dropMed2, cropCss = cropCss2, medHTML = medHTML2, stillStyle = stillStyle2, startVideos = startVideos2, readAs = readAs2, fixVid = fixVid2, canvasOut = canvasOut2, fxCanvas = fxCanvas2, loadImg = loadImg2, vidInfo = vidInfo2, pickFor = pickFor2, cropSheet = cropSheet2, cropMedia = cropMedia2, applyCrop = applyCrop2, bindCrop = bindCrop2, orderedEx = orderedEx2, sanitize = sanitize2, loadLocal = loadLocal2, saveLocal = saveLocal2, touch = touch2, exResult = exResult2, lpHist = lpHist2, lpNext = lpNext2, statusChip = statusChip2, triesText = triesText2, lpModes = lpModes2, baseIdx = baseIdx2, nextIdx = nextIdx2, markTour = markTour2, lastDone = lastDone2, lastW = lastW2, accTarget = accTarget2, lpTargetOf = lpTargetOf2, startSession = startSession2, setMode = setMode2, finish = finish2, addWeight = addWeight2, vHome = vHome2, tourActs = tourActs2, vPlan = vPlan2, exCard = exCard2, vWork = vWork2, bwAt = bwAt2, seriesFor = seriesFor2, refFor = refFor2, drawChart = drawChart2, observeCharts = observeCharts2, bodyStats = bodyStats2, chartCard = chartCard2, weeks = weeks2, vProg = vProg2, resChip = resChip2, vHist = vHist2, vSet = vSet2, nav = nav2, render = render2, sheet = sheet2, closeSheet = closeSheet2, toast = toast2, startRest = startRest2, tickRest = tickRest2, check = check2, move = move2, reCard = reCard2, calcOut = calcOut2, finSheet = finSheet2, exportTxt = exportTxt2, checkVersion = checkVersion2;
   const LIFT = { squat: "Squat", bench: "Bench", deadlift: "Deadlift" };
   const MU = { pecs: "Pecs", dos: "Dos", quads: "Quadriceps", ischios: "Ischios", deltlat: "Delto\xEFdes lat\xE9raux", deltant: "Delto\xEFdes avant", deltpost: "Delto\xEFdes post.", triceps: "Triceps", biceps: "Biceps", mollets: "Mollets", add: "Adducteurs", abd: "Abducteurs", abdos: "Abdos" };
   const SESS = [
@@ -1294,6 +1303,92 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
   const medStill = (m) => m.type === "vid" ? m.poster || "" : medSrc(m);
   const heroDef = (sid) => "img/hero_" + SIMG[sid] + ".jpg", thDef = (sid) => "img/th_" + SIMG[sid] + ".jpg", banDef = (sid) => "img/ban_" + SIMG[sid] + ".jpg";
   const exDefImg = (id) => EIMG[id] ? "img/hero_" + EIMG[id] + ".jpg" : "";
+  let BK = null, RS = null;
+  const MAGIC = "PBSAVE1\n";
+  const mo = (b) => (b / 1048576).toFixed(b < 10485760 ? 1 : 0).replace(".", ",") + " Mo";
+  async function buildBackup() {
+    let recs = [];
+    try {
+      recs = DB ? await idbAll2() : lsAll2();
+    } catch (e) {
+      recs = [];
+    }
+    const parts = [], meta = [];
+    let off = 0, np = 0, nv = 0;
+    recs.forEach((r) => {
+      const m = { k: r.k, type: r.type, crop: r.crop, bw: r.bw !== void 0 ? !!r.bw : !!r.fx, ed: !!r.ed, b: {} };
+      ["orig", "fxi", "fxc", "blob", "poster"].forEach((f) => {
+        let v = r[f];
+        if (!v) return;
+        if (typeof v === "string") v = dataToBlob2(v);
+        m.b[f] = [off, v.size, v.type || ""];
+        parts.push(v);
+        off += v.size;
+      });
+      if (r.type === "vid") nv++;
+      else np++;
+      meta.push(m);
+    });
+    const hb = new Blob([JSON.stringify({ app: "pbstreet", v: 1, date: Date.now(), state: S, workouts: W, media: meta })], { type: "application/json" });
+    const len = String(hb.size);
+    const head = MAGIC + "000000000000".slice(len.length) + len + "\n";
+    const blob = new Blob([head, hb].concat(parts), { type: "application/octet-stream" });
+    let file = blob;
+    try {
+      file = new File([blob], "powerbuilding-" + isoDay(Date.now()) + ".pbsave", { type: "application/octet-stream" });
+    } catch (e) {
+    }
+    return { file, size: blob.size, np, nv };
+  }
+  async function readBackup(file) {
+    const first = await readAs2(file.slice(0, 21), "text");
+    if (first.indexOf(MAGIC) !== 0) throw new Error("format");
+    const hl = parseInt(first.slice(8, 20), 10);
+    if (!(hl > 0)) throw new Error("format");
+    const head = JSON.parse(await readAs2(file.slice(21, 21 + hl), "text"));
+    if (!head || head.app !== "pbstreet" || !head.state || !Array.isArray(head.workouts)) throw new Error("format");
+    return { file, head, base: 21 + hl };
+  }
+  async function restoreBackup(r) {
+    const h = r.head;
+    S = Object.assign(def(), h.state);
+    W = h.workouts.filter((w) => w && w.id && Array.isArray(w.ex));
+    W.sort((x, y) => x.ts - y.ts);
+    sanitize2();
+    touch2();
+    let ok = 0, ko = 0;
+    for (const m of h.media || []) {
+      try {
+        const rec = { k: m.k, type: m.type, crop: m.crop || { x: 50, y: 50, z: 1 }, bw: !!m.bw, ed: !!m.ed };
+        if (m.type === "vid" && !DB) {
+          ko++;
+          continue;
+        }
+        for (const f of Object.keys(m.b || {})) {
+          const x = m.b[f], part = r.file.slice(r.base + x[0], r.base + x[0] + x[1]);
+          if (DB) {
+            rec[f] = new Blob([await readAs2(part, "buf")], { type: x[2] || (f === "blob" ? "video/mp4" : "image/jpeg") });
+          } else {
+            rec[f] = await new Promise((res, rej) => {
+              const fr = new FileReader();
+              fr.onload = () => res(fr.result);
+              fr.onerror = rej;
+              fr.readAsDataURL(new Blob([part], { type: x[2] || "image/jpeg" }));
+            });
+          }
+        }
+        await mPut2(rec);
+        addMed2(rec);
+        ok++;
+      } catch (e) {
+        ko++;
+      }
+    }
+    view = "home";
+    sel = null;
+    render2();
+    toast2(W.length + " s\xE9ances et " + ok + " fond" + (ok > 1 ? "s" : "") + " restaur\xE9s" + (ko ? ", " + ko + " impossible" + (ko > 1 ? "s" : "") : ""));
+  }
   const VFIX = {};
   async function loadMedia() {
     try {
@@ -1450,7 +1545,7 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
     toast2("Cadrage enregistr\xE9");
   }
   const LPLIST = [["LA", "squat", "Squat"], ["UA", "bench", "Bench lourd"], ["UB", "bench", "Bench 5\xD75"], ["LB", "deadlift", "Deadlift"], ["LB", "squatp", "Squat pause"]];
-  const KEY = "pbstreet-v1", DAY = 864e5, VERSION = "2026-12-19-7";
+  const KEY = "pbstreet-v1", DAY = 864e5, VERSION = "2026-12-19-8";
   let newVer = null;
   const def = () => ({ v: 5, tour: { n: 1, marks: {} }, lpStart: {}, inc: {}, deload: false, phfx: true, phed: false, maxes: { squat: 100, bench: 97.5, deadlift: 122.5 }, start5: 80, draft: null, order: {}, body: [], goal: 80, updatedAt: 0 });
   let S = def(), W = [], view = "home", openW = null, rest = null, restI = null, lastCalc = 0, sel = null;
@@ -1517,7 +1612,43 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
       if (MED[k]) cropSheet2(k);
       else pickFor2(k);
     } else if (a === "cropnew") pickFor2(D("k"));
-    else if (a === "cropsave") cropSave();
+    else if (a === "fullsave") {
+      toast2("Pr\xE9paration du fichier\u2026");
+      buildBackup().then((bk) => {
+        BK = bk;
+        const can = !!(navigator.canShare && bk.file instanceof File && navigator.canShare({ files: [bk.file] }));
+        let link = "";
+        if (!can) {
+          try {
+            link = URL.createObjectURL(bk.file);
+          } catch (e2) {
+          }
+        }
+        sheet2('<h2>Sauvegarde pr\xEAte</h2><p class="sub">' + W.length + " s\xE9ances, " + bk.np + " photo" + (bk.np > 1 ? "s" : "") + ", " + bk.nv + " vid\xE9o" + (bk.nv > 1 ? "s" : "") + ". Taille : " + mo(bk.size) + ".</p>" + (can ? '<p class="sub">Appuie sur Enregistrer, puis choisis \xAB Enregistrer dans Fichiers \xBB et un dossier iCloud Drive.</p><button class="btn" data-act="fullshare">Enregistrer</button>' : '<p class="sub">Appuie sur T\xE9l\xE9charger, puis enregistre le fichier dans Fichiers.</p><a class="btn" style="text-align:center;line-height:56px;text-decoration:none" href="' + link + '" download="' + esc(bk.file.name || "powerbuilding.pbsave") + '">T\xE9l\xE9charger</a>') + '<button class="ghost wide-b" data-act="close">Fermer</button>');
+      }).catch(() => toast2("Sauvegarde impossible"));
+    } else if (a === "fullshare") {
+      if (BK) try {
+        navigator.share({ files: [BK.file], title: "Sauvegarde Powerbuilding" }).then(() => {
+          closeSheet2();
+          toast2("Sauvegarde enregistr\xE9e");
+        }).catch(() => {
+        });
+      } catch (e2) {
+        toast2("Partage impossible");
+      }
+    } else if (a === "fullload") {
+      const p = document.getElementById("pickbk");
+      p.value = "";
+      p.click();
+    } else if (a === "fullgo") {
+      if (RS) {
+        const r = RS;
+        RS = null;
+        closeSheet2();
+        toast2("Restauration\u2026");
+        restoreBackup(r).catch(() => toast2("Restauration impossible"));
+      }
+    } else if (a === "cropsave") cropSave();
     else if (a === "meddel") {
       const k = D("k");
       mDel2(k).catch(() => {
@@ -1713,6 +1844,12 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
       touch2();
       render2();
       toast2("Saut enregistr\xE9");
+    } else if (i.id === "pickbk" && i.files && i.files[0]) {
+      readBackup(i.files[0]).then((r) => {
+        RS = r;
+        const h = r.head, md = h.media || [], nv = md.filter((m) => m.type === "vid").length;
+        sheet2('<h2>Restaurer cette sauvegarde ?</h2><p class="sub">Du ' + esc(dlong(h.date)) + " : " + h.workouts.length + " s\xE9ances, " + (md.length - nv) + " photo" + (md.length - nv > 1 ? "s" : "") + ", " + nv + " vid\xE9o" + (nv > 1 ? "s" : "") + '. Elle remplace tes s\xE9ances et r\xE9glages actuels.</p><button class="btn" data-act="fullgo">Restaurer</button><button class="ghost wide-b" data-act="close">Annuler</button>');
+      }).catch(() => toast2("Ce fichier n\u2019est pas une sauvegarde de l\u2019app"));
     } else if (i.id === "pick" && i.files && i.files[0] && pickKey) {
       const k = pickKey;
       closeSheet2();
