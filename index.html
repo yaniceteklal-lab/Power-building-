@@ -62,6 +62,14 @@ h3{font:700 18px/1.2 Barlow,sans-serif;margin:0;color:var(--blue)}
 .strip button small{display:block;font-size:13px;color:var(--mute);white-space:nowrap}
 .strip button.sel{border-color:var(--blue)}
 .strip button.nx small{color:var(--blue);font-weight:600}
+.strip button.dn small{color:var(--green);font-weight:600}
+.strip button.sk{opacity:.55}
+.strip button.sk b{text-decoration:line-through}
+.tourl{display:flex;justify-content:space-between;align-items:center;margin:-4px 2px 12px;color:var(--mute);font-size:14px}
+.lk{color:var(--blue);font-weight:600;min-height:36px;padding:0 4px}
+.acts{display:flex;margin-top:8px}
+.acts .ghost{flex:1}
+.acts .ghost+.ghost{margin-left:8px}
 /* lift status rows */
 .lr{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)}
 .lr:first-of-type{border-top:0}
@@ -221,6 +229,7 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
     if (!Array.isArray(S.body)) S.body = [];
     if (!(+S.goal > 0)) S.goal = 80;
     if (!S.maxes) S.maxes = def().maxes;
+    if (!S.tour || typeof S.tour !== "object" || !S.tour.marks) S.tour = { n: 1, marks: {} };
     if ((+S.v || 1) < 5) {
       S.deload = !!(S.pos && S.pos.deload);
       delete S.pos;
@@ -303,9 +312,23 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
     if (r > 1) m.push(["rep", s, r - 1]);
     if (s > 1) m.push(["set", s - 1, r]);
     return m;
-  }, nextIdx2 = function() {
+  }, baseIdx2 = function() {
     let last = Number.isInteger(S.last) ? S.last : W.length ? SESS.findIndex((x) => x.id === W[W.length - 1].sid) : -1;
     return ((last + 1) % 5 + 5) % 5;
+  }, nextIdx2 = function() {
+    const b = baseIdx2();
+    for (let k = 0; k < 5; k++) {
+      const i = (b + k) % 5;
+      if (!S.tour.marks[SESS[i].id]) return i;
+    }
+    return b;
+  }, markTour2 = function(sid, k) {
+    S.tour.marks[sid] = { t: Date.now(), k };
+    if (SESS.every((x) => S.tour.marks[x.id])) {
+      S.tour = { n: (S.tour.n || 1) + 1, marks: {} };
+      return true;
+    }
+    return false;
   }, lastDone2 = function(sid) {
     for (let i = W.length - 1; i >= 0; i--) if (W[i].sid === sid) return W[i];
     return null;
@@ -380,6 +403,7 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
     W.push(w);
     W.sort((a, b) => a.ts - b.ts);
     S.last = d.idx;
+    const nt = markTour2(d.sid, "done");
     S.draft = null;
     rest = null;
     sel = null;
@@ -388,7 +412,7 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
     render2();
     window.scrollTo(0, 0);
     const r = ex.filter((e) => e.res).map((e) => e.res === "ok" ? "\u2713" : e.res === "fail" ? "\u2717" : "~").join(" ");
-    toast2("S\xE9ance enregistr\xE9e" + (r ? " \xB7 " + r : ""));
+    toast2(nt ? "Tour termin\xE9, nouveau tour lanc\xE9" : "S\xE9ance enregistr\xE9e" + (r ? " \xB7 " + r : ""));
   }, addWeight2 = function(kg, t) {
     if (!(kg > 20 && kg < 300)) return toast2("Poids invalide");
     const day = isoDay(t);
@@ -398,6 +422,10 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
     touch2();
     render2();
     toast2("Pes\xE9e enregistr\xE9e");
+  }, tourActs2 = function(i) {
+    const s = SESS[i], m = S.tour.marks[s.id];
+    if (m) return '<div class="acts"><button class="ghost" data-act="unmark" data-i="' + i + '">' + (m.k === "skip" ? "Remettre dans le tour" : "Retirer du tour") + "</button></div>";
+    return '<div class="acts"><button class="ghost" data-act="skiptour" data-i="' + i + '">Passer</button><button class="ghost" data-act="manual" data-i="' + i + '">D\xE9j\xE0 faite</button></div>';
   }, vHome2 = function() {
     const nx = nextIdx2(), i = sel === null ? nx : sel, s = SESS[i];
     let h = '<header class="top"><div><p class="meta">' + (W.length ? W.length + " s\xE9ance" + (W.length > 1 ? "s" : "") + " enregistr\xE9e" + (W.length > 1 ? "s" : "") : "Pr\xEAt \xE0 d\xE9marrer") + "</p><h1>Powerbuilding Street</h1></div></header>";
@@ -406,17 +434,18 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
       const ds = sess(S.draft.sid);
       h += '<div class="card"><p class="k">S\xE9ance en cours</p><h2>' + esc(ds.name) + '</h2><p class="sub">Commenc\xE9e il y a ' + dur((Date.now() - S.draft.start) / 1e3) + '</p><button class="btn" data-act="resume">Reprendre</button></div>';
     }
+    const mk = S.tour.marks, cnt = SESS.filter((x) => mk[x.id]).length;
     h += '<div class="strip" role="tablist">' + SESS.map((x, k) => {
-      const ld = lastDone2(x.id);
-      return '<button class="' + (k === i ? "sel " : "") + (k === nx ? "nx" : "") + '" data-act="sel" data-i="' + k + '"><b>' + SHORT[x.id] + "</b><small>" + (k === nx ? "\xC0 faire" : ld ? dshort(ld.ts) : "\u2014") + "</small></button>";
-    }).join("") + "</div>";
+      const m = mk[x.id];
+      return '<button class="' + (k === i ? "sel " : "") + (k === nx ? "nx " : "") + (m ? m.k === "skip" ? "sk" : "dn" : "") + '" data-act="sel" data-i="' + k + '"><b>' + SHORT[x.id] + "</b><small>" + (m ? m.k === "skip" ? "Pass\xE9e" : "\u2713 " + dshort(m.t) : k === nx ? "\xC0 faire" : "\u2014") + "</small></button>";
+    }).join("") + '</div><div class="tourl"><span>Tour n\xB0' + (S.tour.n || 1) + " \xB7 " + cnt + " s\xE9ance" + (cnt > 1 ? "s" : "") + " sur 5</span>" + (cnt ? '<button class="lk" data-act="newtour">Nouveau tour</button>' : "") + "</div>";
     if (!S.draft) {
       const mains = orderedEx2(s.id).filter((e) => e.lp).map((e) => {
         const n = lpNext2(s.id, e);
         return '<div class="lr"><div class="nm"><b>' + esc(e.name) + "</b><small>" + (S.deload ? Math.ceil(e.lp.sets / 2) : e.lp.sets) + " \xD7 " + e.lp.reps + '</small></div><div class="ld"><b>' + fk(n.kg) + " kg</b>" + statusChip2(n) + "</div></div>";
       }).join("");
       const acc = orderedEx2(s.id).filter((e) => !e.lp).map((e) => esc(e.name)).join(" \xB7 ");
-      h += '<div class="card"><p class="k">' + (i === nx ? "Prochaine s\xE9ance" : "S\xE9ance choisie") + "</p><h2>" + esc(s.name) + '</h2><p class="sub">' + esc(s.sub) + "</p>" + (mains ? '<div style="margin-top:8px">' + mains + "</div>" : "") + '<p class="sub" style="margin-top:10px">' + acc + '</p><button class="btn" data-act="start" data-i="' + i + '">Commencer ' + esc(s.name) + "</button></div>";
+      h += '<div class="card"><p class="k">' + (i === nx ? "Prochaine s\xE9ance" : "S\xE9ance choisie") + "</p><h2>" + esc(s.name) + '</h2><p class="sub">' + esc(s.sub) + "</p>" + (mains ? '<div style="margin-top:8px">' + mains + "</div>" : "") + '<p class="sub" style="margin-top:10px">' + acc + '</p><button class="btn" data-act="start" data-i="' + i + '">Commencer ' + esc(s.name) + "</button>" + tourActs2(i) + "</div>";
     }
     const b = bodySorted(), lb = b[b.length - 1], days = lb ? Math.floor((Date.now() - lb.t) / DAY) : 99;
     if (days >= 7) h += '<div class="card"><p class="k">Pes\xE9e de la semaine</p><p style="margin:0">' + (lb ? "Derni\xE8re pes\xE9e : " + f1(lb.kg) + " kg, il y a " + days + " jours." : "Aucune pes\xE9e enregistr\xE9e.") + '</p><div class="inl"><input id="bw-quick" inputmode="decimal" placeholder="Poids en kg" aria-label="Poids du jour"><button class="btn sm" data-act="bwquick">Ajouter</button></div></div>';
@@ -430,7 +459,8 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
     const cards = SESS.map((s, i) => {
       const ex = orderedEx2(s.id);
       const n = ex.reduce((a, e) => a + (e.lp ? e.lp.sets : e.sets), 0);
-      return '<div class="ps' + (i === nx ? " now" : "") + '"><h3><span>' + (i + 1) + "</span>" + esc(s.name) + "</h3><small>" + esc(s.sub) + " \xB7 " + n + " s\xE9ries</small>" + ex.map((e) => {
+      const mk = S.tour.marks[s.id];
+      return '<div class="ps' + (i === nx ? " now" : "") + '"><h3><span>' + (i + 1) + "</span>" + esc(s.name) + (mk ? ' <small style="color:' + (mk.k === "skip" ? "var(--mute)" : "var(--green)") + ';font-size:13px">' + (mk.k === "skip" ? "pass\xE9e" : "\u2713") + "</small>" : "") + "</h3><small>" + esc(s.sub) + " \xB7 " + n + " s\xE9ries</small>" + ex.map((e) => {
         if (e.lp) {
           const x = lpNext2(s.id, e);
           return '<div class="pe m"><b>' + esc(e.name) + "</b><span>" + e.lp.sets + " \xD7 " + e.lp.reps + " \xB7 " + fk(x.kg) + " kg</span></div>";
@@ -447,7 +477,7 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
       });
     }));
     const vl = Object.keys(MU).filter((k) => vol[k]).sort((a, b) => vol[b] - vol[a]).map((k) => "<div><span>" + MU[k] + "</span><b>" + vol[k] + "</b></div>").join("");
-    return '<header class="top"><div><p class="meta">5 s\xE9ances qui tournent dans l\u2019ordre \xB7 la prochaine est encadr\xE9e</p><h1>Programme</h1></div></header><div class="prg">' + cards + '</div><section class="card"><h2>R\xE8gles de progression</h2><ol class="rules"><li><b>Toutes les reps passent</b> : la charge monte (+2,5 kg, ou +1,25 kg selon tes r\xE9glages).</li><li><b>Une rep ou une s\xE9rie manque</b> : tu refais la m\xEAme charge. C\u2019est 1 \xE9chec sur 3.</li><li><b>Version all\xE9g\xE9e</b> (une rep ou une s\xE9rie de moins, choisie avant) : enregistr\xE9e, mais l\u2019objectif reste \xE0 valider. Ce n\u2019est ni une r\xE9ussite ni un \xE9chec.</li><li><b>3 \xE9checs \xE0 la m\xEAme charge</b> : \u221210 %, puis tu remontes.</li><li><b>Accessoires</b> : tu montes quand toutes tes reps sont en haut de la fourchette.</li></ol></section><section class="card"><h2>S\xE9ries par muscle</h2><p class="sub">S\xE9ries directes sur un tour des 5 s\xE9ances (le deadlift n\u2019est compt\xE9 nulle part).</p><div class="vol">' + vl + "</div></section>";
+    return '<header class="top"><div><p class="meta">Tour n\xB0' + (S.tour.n || 1) + ' \xB7 la prochaine s\xE9ance est encadr\xE9e</p><h1>Programme</h1></div></header><div class="prg">' + cards + '</div><section class="card"><h2>R\xE8gles de progression</h2><ol class="rules"><li><b>Toutes les reps passent</b> : la charge monte (+2,5 kg, ou +1,25 kg selon tes r\xE9glages).</li><li><b>Une rep ou une s\xE9rie manque</b> : tu refais la m\xEAme charge. C\u2019est 1 \xE9chec sur 3.</li><li><b>Version all\xE9g\xE9e</b> (une rep ou une s\xE9rie de moins, choisie avant) : enregistr\xE9e, mais l\u2019objectif reste \xE0 valider. Ce n\u2019est ni une r\xE9ussite ni un \xE9chec.</li><li><b>3 \xE9checs \xE0 la m\xEAme charge</b> : \u221210 %, puis tu remontes.</li><li><b>Accessoires</b> : tu montes quand toutes tes reps sont en haut de la fourchette.</li></ol></section><section class="card"><h2>S\xE9ries par muscle</h2><p class="sub">S\xE9ries directes sur un tour des 5 s\xE9ances (le deadlift n\u2019est compt\xE9 nulle part).</p><div class="vol">' + vl + "</div></section>";
   }, exCard2 = function(ei) {
     const d = S.draft, de = d.ex[ei], ex = exDef(d.sid, de.id), last = d.ex.length - 1;
     let head = '<div class="exh"><h3>' + esc(ex.name) + "</h3>" + (ex.lp ? '<span class="tag">Principal</span>' : "") + '<button class="mv" data-act="up" data-e="' + ei + '" aria-label="Monter l\u2019exercice"' + (ei === 0 ? " disabled" : "") + ">" + ICON.up + '</button><button class="mv" data-act="down" data-e="' + ei + '" aria-label="Descendre l\u2019exercice"' + (ei === last ? " disabled" : "") + ">" + ICON.down + "</button></div>";
@@ -626,7 +656,7 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
     return '<header class="top"><div><h1>R\xE9glages</h1></div></header><section class="card"><h2>Mouvements principaux</h2><p class="sub">Saut de charge apr\xE8s une r\xE9ussite, et correction de la charge si besoin (\xE7a remet le compteur d\u2019\xE9checs \xE0 z\xE9ro).</p>' + LPLIST.map(([sid, id, nm]) => {
       const key = sid + "." + id, n = lpNext2(sid, exDef(sid, id));
       return '<div class="row"><span><b>' + nm + '</b><br><small style="color:var(--mute);white-space:nowrap">prochaine : ' + fk(n.kg) + ' kg</small></span><span class="in"><select data-inc="' + key + '" aria-label="Saut ' + nm + '" style="width:96px;margin-right:6px"><option value="2.5"' + (incOf(key) === 2.5 ? " selected" : "") + '>+2,5</option><option value="1.25"' + (incOf(key) === 1.25 ? " selected" : "") + '>+1,25</option><option value="5"' + (incOf(key) === 5 ? " selected" : "") + '>+5</option></select><button class="ghost" data-act="fixlp" data-k="' + key + '" data-n="' + nm + '">Corriger</button></span></div>';
-    }).join("") + '</section><section class="card"><h2>Mode deload</h2><label class="row" style="border:0"><span>S\xE9ances l\xE9g\xE8res : m\xEAmes charges, moiti\xE9 des s\xE9ries. N\u2019avance pas la progression.</span><input type="checkbox" id="deload"' + (S.deload ? " checked" : "") + '></label></section><section class="card"><h2>Prochaine s\xE9ance</h2><label class="row" style="border:0"><span>Choisir la prochaine</span><select id="nextsel">' + SESS.map((s, i) => '<option value="' + i + '"' + (i === nextIdx2() ? " selected" : "") + ">" + s.name + "</option>").join("") + '</select></label></section><section class="card"><h2>Calculer mon max</h2><label class="row"><span>Mouvement</span><select id="calc-lift">' + ["squat", "bench", "deadlift"].map((l) => '<option value="' + l + '">' + LIFT[l] + "</option>").join("") + '</select></label><label class="row"><span>Charge (kg)</span><input id="calc-kg" inputmode="decimal" placeholder="100"></label><label class="row"><span>Reps faites</span><input id="calc-reps" inputmode="numeric" placeholder="3"></label><label class="row"><span>Reps en r\xE9serve</span><input id="calc-rir" inputmode="numeric" placeholder="2"></label><div class="calc"><b id="calc-out">\u2013</b></div></section><section class="card"><h2>Ordre des exercices</h2><p class="sub">Tu le changes avec les fl\xE8ches pendant une s\xE9ance.</p><button class="ghost" data-act="resetorder" style="margin-top:10px">Revenir \xE0 l\u2019ordre d\u2019origine</button></section><section class="card"><h2>Sauvegarde</h2><p class="sub">Tes s\xE9ances sont enregistr\xE9es sur ce t\xE9l\xE9phone. Sauvegarde-les de temps en temps (dans une note par exemple).</p><button class="ghost wide-b" data-act="copy">Copier mes donn\xE9es</button>' + (navigator.share ? '<button class="ghost wide-b" data-act="share">Partager mes donn\xE9es</button>' : "") + '<textarea id="data" placeholder="Colle ici une sauvegarde pour l\u2019importer"></textarea><button class="ghost wide-b" data-act="import">Importer</button></section><section class="card"><button class="danger wide-b" data-act="reset" style="margin:0">Tout r\xE9initialiser</button></section>';
+    }).join("") + '</section><section class="card"><h2>Mode deload</h2><label class="row" style="border:0"><span>S\xE9ances l\xE9g\xE8res : m\xEAmes charges, moiti\xE9 des s\xE9ries. N\u2019avance pas la progression.</span><input type="checkbox" id="deload"' + (S.deload ? " checked" : "") + '></label></section><section class="card"><h2>Calculer mon max</h2><label class="row"><span>Mouvement</span><select id="calc-lift">' + ["squat", "bench", "deadlift"].map((l) => '<option value="' + l + '">' + LIFT[l] + "</option>").join("") + '</select></label><label class="row"><span>Charge (kg)</span><input id="calc-kg" inputmode="decimal" placeholder="100"></label><label class="row"><span>Reps faites</span><input id="calc-reps" inputmode="numeric" placeholder="3"></label><label class="row"><span>Reps en r\xE9serve</span><input id="calc-rir" inputmode="numeric" placeholder="2"></label><div class="calc"><b id="calc-out">\u2013</b></div></section><section class="card"><h2>Ordre des exercices</h2><p class="sub">Tu le changes avec les fl\xE8ches pendant une s\xE9ance.</p><button class="ghost" data-act="resetorder" style="margin-top:10px">Revenir \xE0 l\u2019ordre d\u2019origine</button></section><section class="card"><h2>Sauvegarde</h2><p class="sub">Tes s\xE9ances sont enregistr\xE9es sur ce t\xE9l\xE9phone. Sauvegarde-les de temps en temps (dans une note par exemple).</p><button class="ghost wide-b" data-act="copy">Copier mes donn\xE9es</button>' + (navigator.share ? '<button class="ghost wide-b" data-act="share">Partager mes donn\xE9es</button>' : "") + '<textarea id="data" placeholder="Colle ici une sauvegarde pour l\u2019importer"></textarea><button class="ghost wide-b" data-act="import">Importer</button></section><section class="card"><button class="danger wide-b" data-act="reset" style="margin:0">Tout r\xE9initialiser</button></section>';
   }, nav2 = function() {
     return '<nav class="nav">' + [["home", "Accueil"], ["plan", "Programme"], ["hist", "Historique"], ["prog", "Progr\xE8s"], ["set", "R\xE9glages"]].map(([k, l]) => '<button data-act="nav" data-v="' + k + '" class="' + (view === k ? "on" : "") + '">' + ICON[k] + "<span>" + l + "</span></button>").join("") + "</nav>";
   }, render2 = function() {
@@ -726,7 +756,7 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
   }, exportTxt2 = function() {
     return JSON.stringify({ state: S, workouts: W });
   };
-  var orderedEx = orderedEx2, sanitize = sanitize2, loadLocal = loadLocal2, saveLocal = saveLocal2, touch = touch2, exResult = exResult2, lpHist = lpHist2, lpNext = lpNext2, statusChip = statusChip2, triesText = triesText2, lpModes = lpModes2, nextIdx = nextIdx2, lastDone = lastDone2, lastW = lastW2, accTarget = accTarget2, lpTargetOf = lpTargetOf2, startSession = startSession2, setMode = setMode2, finish = finish2, addWeight = addWeight2, vHome = vHome2, vPlan = vPlan2, exCard = exCard2, vWork = vWork2, bwAt = bwAt2, seriesFor = seriesFor2, refFor = refFor2, drawChart = drawChart2, observeCharts = observeCharts2, bodyStats = bodyStats2, chartCard = chartCard2, weeks = weeks2, vProg = vProg2, resChip = resChip2, vHist = vHist2, vSet = vSet2, nav = nav2, render = render2, sheet = sheet2, closeSheet = closeSheet2, toast = toast2, startRest = startRest2, tickRest = tickRest2, check = check2, move = move2, reCard = reCard2, calcOut = calcOut2, finSheet = finSheet2, exportTxt = exportTxt2;
+  var orderedEx = orderedEx2, sanitize = sanitize2, loadLocal = loadLocal2, saveLocal = saveLocal2, touch = touch2, exResult = exResult2, lpHist = lpHist2, lpNext = lpNext2, statusChip = statusChip2, triesText = triesText2, lpModes = lpModes2, baseIdx = baseIdx2, nextIdx = nextIdx2, markTour = markTour2, lastDone = lastDone2, lastW = lastW2, accTarget = accTarget2, lpTargetOf = lpTargetOf2, startSession = startSession2, setMode = setMode2, finish = finish2, addWeight = addWeight2, tourActs = tourActs2, vHome = vHome2, vPlan = vPlan2, exCard = exCard2, vWork = vWork2, bwAt = bwAt2, seriesFor = seriesFor2, refFor = refFor2, drawChart = drawChart2, observeCharts = observeCharts2, bodyStats = bodyStats2, chartCard = chartCard2, weeks = weeks2, vProg = vProg2, resChip = resChip2, vHist = vHist2, vSet = vSet2, nav = nav2, render = render2, sheet = sheet2, closeSheet = closeSheet2, toast = toast2, startRest = startRest2, tickRest = tickRest2, check = check2, move = move2, reCard = reCard2, calcOut = calcOut2, finSheet = finSheet2, exportTxt = exportTxt2;
   const LIFT = { squat: "Squat", bench: "Bench", deadlift: "Deadlift" };
   const MU = { pecs: "Pecs", dos: "Dos", quads: "Quadriceps", ischios: "Ischios", deltlat: "Delto\xEFdes lat\xE9raux", deltant: "Delto\xEFdes avant", deltpost: "Delto\xEFdes post.", triceps: "Triceps", biceps: "Biceps", mollets: "Mollets", add: "Adducteurs", abd: "Abducteurs", abdos: "Abdos" };
   const SESS = [
@@ -787,7 +817,7 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
   };
   const LPLIST = [["LA", "squat", "Squat"], ["UA", "bench", "Bench lourd"], ["UB", "bench", "Bench 5\xD75"], ["LB", "deadlift", "Deadlift"], ["LB", "squatp", "Squat pause"]];
   const KEY = "pbstreet-v1", DAY = 864e5;
-  const def = () => ({ v: 5, lpStart: {}, inc: {}, deload: false, maxes: { squat: 100, bench: 97.5, deadlift: 122.5 }, start5: 80, draft: null, order: {}, body: [], goal: 80, updatedAt: 0 });
+  const def = () => ({ v: 5, tour: { n: 1, marks: {} }, lpStart: {}, inc: {}, deload: false, maxes: { squat: 100, bench: 97.5, deadlift: 122.5 }, start5: 80, draft: null, order: {}, body: [], goal: 80, updatedAt: 0 });
   let S = def(), W = [], view = "home", openW = null, rest = null, restI = null, lastCalc = 0, sel = null;
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const fk = (x) => {
@@ -846,6 +876,34 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
     } else if (a === "sel") {
       sel = +D("i");
       render2();
+    } else if (a === "skiptour") {
+      const k = +D("i"), nt = markTour2(SESS[k].id, "skip");
+      sel = null;
+      touch2();
+      render2();
+      toast2(nt ? "Tour termin\xE9, nouveau tour lanc\xE9" : SESS[k].name + " pass\xE9e pour ce tour");
+    } else if (a === "manual") {
+      const k = +D("i");
+      S.last = k;
+      const nt = markTour2(SESS[k].id, "manual");
+      sel = null;
+      touch2();
+      render2();
+      toast2(nt ? "Tour termin\xE9, nouveau tour lanc\xE9" : SESS[k].name + " compt\xE9e comme faite");
+    } else if (a === "unmark") {
+      const k = +D("i");
+      delete S.tour.marks[SESS[k].id];
+      touch2();
+      render2();
+      toast2(SESS[k].name + " remise dans le tour");
+    } else if (a === "newtour") sheet2('<h2>Commencer un nouveau tour ?</h2><p class="sub">Les s\xE9ances pas encore faites de ce tour sont abandonn\xE9es. Ta progression de charges ne change pas.</p><button class="btn" data-act="newtourgo">Nouveau tour</button><button class="ghost wide-b" data-act="close">Annuler</button>');
+    else if (a === "newtourgo") {
+      S.tour = { n: (S.tour.n || 1) + 1, marks: {} };
+      closeSheet2();
+      sel = null;
+      touch2();
+      render2();
+      toast2("Nouveau tour lanc\xE9");
     } else if (a === "start") startSession2(+D("i"));
     else if (a === "resume") {
       view = "work";
@@ -1001,11 +1059,6 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
       S.deload = i.checked;
       touch2();
       toast2(S.deload ? "Mode deload activ\xE9" : "Mode deload d\xE9sactiv\xE9");
-    } else if (i.id === "nextsel") {
-      S.last = ((+i.value - 1) % 5 + 5) % 5;
-      sel = null;
-      touch2();
-      toast2("Prochaine : " + SESS[+i.value].name);
     } else if (i.getAttribute("data-goal")) {
       const v = pn(i.value);
       if (v > 20) {
