@@ -67,6 +67,7 @@ h3{font:700 18px/1.2 IS,sans-serif;margin:0}
 .hbg,.exbg{position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;z-index:0}
 .med{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 30%}
 .fxv{-webkit-filter:grayscale(1) contrast(1.3);filter:grayscale(1) contrast(1.3)}
+.clean:before{display:none!important}
 .hero:before,.exbg:before,.psb:before{content:"";position:absolute;top:0;left:0;right:0;bottom:0;z-index:1;background:url(img/grain.png);opacity:.2;mix-blend-mode:overlay;pointer-events:none}
 .hero:after{content:"";position:absolute;z-index:1;left:0;right:0;bottom:0;height:280px;background:linear-gradient(rgba(0,0,0,0),#000 92%);pointer-events:none}
 .hbar{position:absolute;top:0;left:0;right:0;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:calc(12px + env(safe-area-inset-top)) 16px 0;font-size:14px;color:rgba(255,255,255,.8)}
@@ -390,7 +391,7 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
       } catch (e) {
       }
     });
-    const m = { rec, type: rec.type, crop: rec.crop || { x: 50, y: 50, z: 1 }, fx: !!rec.fx, urls: [] }, mk = (x) => {
+    const m = { rec, type: rec.type, crop: rec.crop || { x: 50, y: 50, z: 1 }, bw: rec.bw !== void 0 ? !!rec.bw : !!rec.fx, ed: rec.type === "img" && !!rec.ed, urls: [] }, mk = (x) => {
       const u = urlOf2(x);
       if (u) m.urls.push(u);
       return u;
@@ -401,6 +402,7 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
     } else {
       m.o = mk(rec.orig);
       m.f = mk(rec.fxi);
+      m.c = mk(rec.fxc);
     }
     MED[rec.k] = m;
   }, dropMed2 = function(k) {
@@ -418,14 +420,14 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
   }, medHTML2 = function(k, def2, id) {
     const m = MED[k], ia = id ? ' id="' + id + '"' : "";
     if (!m) return def2 ? '<img class="med"' + ia + ' src="' + def2 + '" alt="">' : "";
-    if (m.type === "vid") return '<video data-k="' + esc(k) + '" class="med' + (m.fx ? " fxv" : "") + '"' + ia + ' src="' + m.src + '"' + (m.poster ? ' poster="' + m.poster + '"' : "") + ' muted autoplay loop playsinline webkit-playsinline preload="auto" style="' + cropCss2(m.crop) + '"></video>';
-    return '<img class="med' + (m.fx && !m.f ? " fxv" : "") + '"' + ia + ' src="' + medSrc(m) + '" alt="" style="' + cropCss2(m.crop) + '">';
+    if (m.type === "vid") return '<video data-k="' + esc(k) + '" class="med' + (m.bw ? " fxv" : "") + '"' + ia + ' src="' + m.src + '"' + (m.poster ? ' poster="' + m.poster + '"' : "") + ' muted autoplay loop playsinline webkit-playsinline preload="auto" style="' + cropCss2(m.crop) + '"></video>';
+    return '<img class="med' + (cssBw(m, m.bw, m.ed) ? " fxv" : "") + '"' + ia + ' src="' + medSrc(m) + '" alt="" style="' + cropCss2(m.crop) + '">';
   }, stillStyle2 = function(k, def2) {
     const m = MED[k];
     if (!m) return bgu(def2);
     const u = medStill(m);
     if (!u) return bgu(def2);
-    return bgu(u) + ";background-position:" + m.crop.x + "% " + m.crop.y + "%";
+    return bgu(u) + ";background-position:" + m.crop.x + "% " + m.crop.y + "%" + (cssBw(m, m.bw, m.ed) ? ";-webkit-filter:grayscale(1) contrast(1.3);filter:grayscale(1) contrast(1.3)" : "");
   }, startVideos2 = function() {
     const vs = Array.prototype.slice.call(document.querySelectorAll("video"));
     if (vio) {
@@ -494,24 +496,37 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
       const d = c.toDataURL("image/jpeg", q);
       res(DB ? dataToBlob2(d) : d);
     });
-  }, fxCanvas2 = function(src) {
+  }, fxCanvas2 = function(src, grey) {
     const w = src.width, h = src.height, c = document.createElement("canvas");
     c.width = w;
     c.height = h;
     const x = c.getContext("2d");
     x.drawImage(src, 0, 0);
-    const d = x.getImageData(0, 0, w, h), p = d.data, n = w * h, g = new Uint8ClampedArray(n), sh = Math.max(2, Math.round(w / 130));
-    for (let i = 0; i < n; i++) {
-      const o = i * 4;
-      g[i] = (0.3 * p[o] + 0.59 * p[o + 1] + 0.11 * p[o + 2] - 128) * 1.35 + 124;
-    }
-    for (let y = 0; y < h; y++) {
-      const row = y * w;
-      for (let k = 0; k < w; k++) {
-        const i = row + k, o = i * 4;
-        p[o] = g[row + Math.min(w - 1, k + sh)];
-        p[o + 1] = g[i];
-        p[o + 2] = g[row + Math.max(0, k - sh)];
+    const d = x.getImageData(0, 0, w, h), p = d.data, n = w * h, sh = Math.max(2, Math.round(w / 130));
+    if (grey) {
+      const g = new Uint8ClampedArray(n);
+      for (let i = 0; i < n; i++) {
+        const o = i * 4;
+        g[i] = (0.3 * p[o] + 0.59 * p[o + 1] + 0.11 * p[o + 2] - 128) * 1.35 + 124;
+      }
+      for (let y = 0; y < h; y++) {
+        const row = y * w;
+        for (let k = 0; k < w; k++) {
+          const i = row + k, o = i * 4;
+          p[o] = g[row + Math.min(w - 1, k + sh)];
+          p[o + 1] = g[i];
+          p[o + 2] = g[row + Math.max(0, k - sh)];
+        }
+      }
+    } else {
+      const q = new Uint8ClampedArray(p);
+      for (let y = 0; y < h; y++) {
+        const row = y * w;
+        for (let k = 0; k < w; k++) {
+          const o = (row + k) * 4;
+          p[o] = q[(row + Math.min(w - 1, k + sh)) * 4];
+          p[o + 2] = q[(row + Math.max(0, k - sh)) * 4 + 2];
+        }
       }
     }
     x.putImageData(d, 0, 0);
@@ -588,14 +603,14 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
   }, cropSheet2 = function(k) {
     const m = MED[k];
     if (!m) return;
-    CR = { k, x: m.crop.x, y: m.crop.y, z: m.crop.z, fx: m.fx };
-    sheet2("<h2>" + esc(keyName2(k)) + '</h2><p class="sub">Fais glisser pour placer l\u2019image, zoome avec la barre.</p><div class="cropf' + (k.slice(0, 2) === "S:" ? "" : " e") + '" id="cropf">' + cropMedia2() + '</div><label class="row"><span>Zoom</span><input type="range" id="cropz" min="1" max="3" step="0.05" value="' + CR.z + '" style="width:170px;padding:0;border:0;background:none;-webkit-appearance:auto"></label><label class="row"><span>Noir et blanc</span><input type="checkbox" id="cropfx"' + (CR.fx ? " checked" : "") + '></label><button class="btn" data-act="cropsave">Enregistrer</button><div class="acts"><button data-act="cropnew" data-k="' + esc(k) + '">Changer de photo ou vid\xE9o</button><button data-act="meddel" data-k="' + esc(k) + '" style="color:var(--red)">Retirer</button></div>');
+    CR = { k, x: m.crop.x, y: m.crop.y, z: m.crop.z, bw: m.bw, ed: m.ed };
+    sheet2("<h2>" + esc(keyName2(k)) + '</h2><p class="sub">Fais glisser pour placer l\u2019image, zoome avec la barre.</p><div class="cropf' + (k.slice(0, 2) === "S:" ? "" : " e") + '" id="cropf">' + cropMedia2() + '</div><label class="row"><span>Zoom</span><input type="range" id="cropz" min="1" max="3" step="0.05" value="' + CR.z + '" style="width:170px;padding:0;border:0;background:none;-webkit-appearance:auto"></label><label class="row"><span>Noir et blanc</span><input type="checkbox" id="cropbw"' + (CR.bw ? " checked" : "") + "></label>" + (m.type === "img" ? '<label class="row"><span>Effet d\xE9cal\xE9 rouge et bleu, avec grain</span><input type="checkbox" id="croped"' + (CR.ed ? " checked" : "") + "></label>" : "") + '<button class="btn" data-act="cropsave">Enregistrer</button><div class="acts"><button data-act="cropnew" data-k="' + esc(k) + '">Changer de photo ou vid\xE9o</button><button data-act="meddel" data-k="' + esc(k) + '" style="color:var(--red)">Retirer</button></div>');
     bindCrop2();
     startVideos2();
   }, cropMedia2 = function() {
     const m = MED[CR.k], st = cropCss2(CR);
-    if (m.type === "vid") return '<video data-k="' + esc(CR.k) + '" id="cropm" class="med' + (CR.fx ? " fxv" : "") + '" src="' + m.src + '"' + (m.poster ? ' poster="' + m.poster + '"' : "") + ' muted autoplay loop playsinline webkit-playsinline style="' + st + '"></video>';
-    return '<img id="cropm" class="med' + (CR.fx && !m.f ? " fxv" : "") + '" src="' + (CR.fx && m.f ? m.f : m.o) + '" style="' + st + '" alt="" draggable="false">';
+    if (m.type === "vid") return '<video data-k="' + esc(CR.k) + '" id="cropm" class="med' + (CR.bw ? " fxv" : "") + '" src="' + m.src + '"' + (m.poster ? ' poster="' + m.poster + '"' : "") + ' muted autoplay loop playsinline webkit-playsinline style="' + st + '"></video>';
+    return '<img id="cropm" class="med' + (cssBw(m, CR.bw, CR.ed) ? " fxv" : "") + '" src="' + imgSrc(m, CR.bw, CR.ed) + '" style="' + st + '" alt="" draggable="false">';
   }, applyCrop2 = function() {
     const el = document.getElementById("cropm");
     if (el) el.setAttribute("style", cropCss2(CR));
@@ -856,7 +871,7 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
       const ds = sess(S.draft.sid);
       h += '<div class="run"><span><b>' + esc(ds.name) + " en cours</b><small>Commenc\xE9e il y a " + dur((Date.now() - S.draft.start) / 1e3) + '</small></span><button data-act="resume">Reprendre</button></div>';
     }
-    h += '<section class="hero"><div class="hbg">' + medHTML2("S:" + s.id, heroDef(s.id)) + '</div><div class="hbar"><span>' + (i === nx ? "Prochaine s\xE9ance" : "S\xE9ance choisie") + "</span><span>Tour <b>" + tn + '</b></span></div><button class="cam" data-act="media" data-k="S:' + s.id + '" aria-label="Photo ou vid\xE9o de ' + esc(s.name) + '">' + ICON.cam + '</button><div class="httl"><h1 class="mega' + (s.name.length > 8 ? " long" : "") + '">' + esc(s.name) + "</h1><p>" + esc(s.sub) + "</p></div></section>";
+    h += '<section class="hero' + (noGrain("S:" + s.id) ? " clean" : "") + '"><div class="hbg">' + medHTML2("S:" + s.id, heroDef(s.id)) + '</div><div class="hbar"><span>' + (i === nx ? "Prochaine s\xE9ance" : "S\xE9ance choisie") + "</span><span>Tour <b>" + tn + '</b></span></div><button class="cam" data-act="media" data-k="S:' + s.id + '" aria-label="Photo ou vid\xE9o de ' + esc(s.name) + '">' + ICON.cam + '</button><div class="httl"><h1 class="mega' + (s.name.length > 8 ? " long" : "") + '">' + esc(s.name) + "</h1><p>" + esc(s.sub) + "</p></div></section>";
     if (newVer) h += '<div class="upd"><b>Nouvelle version disponible</b><p class="sub" style="margin:2px 0 0">Tes s\xE9ances et tes photos sont conserv\xE9es.</p><button class="btn" data-act="update">Mettre \xE0 jour</button></div>';
     if (S.deload) h += '<div class="banner">Mode deload : m\xEAmes charges, moiti\xE9 des s\xE9ries. D\xE9sactive-le dans R\xE9glages.</div>';
     if (!S.draft) {
@@ -891,7 +906,7 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
       const ex = orderedEx2(s.id);
       const n = ex.reduce((a, e) => a + (e.lp ? e.lp.sets : e.sets), 0);
       const mk = S.tour.marks[s.id];
-      return '<div class="ps' + (i === nx ? " now" : "") + '"><div class="psb" style="' + stillStyle2("S:" + s.id, banDef(s.id)) + '"><h3><small>' + (i === nx ? "Prochaine" : mk ? mk.k === "skip" ? "Pass\xE9e" : "\u2713 Faite" : "&nbsp;") + "</small>" + esc(s.name) + "</h3></div><small>" + esc(s.sub) + ", " + n + " s\xE9ries</small>" + ex.map((e) => {
+      return '<div class="ps' + (i === nx ? " now" : "") + '"><div class="psb' + (noGrain("S:" + s.id) ? " clean" : "") + '" style="' + stillStyle2("S:" + s.id, banDef(s.id)) + '"><h3><small>' + (i === nx ? "Prochaine" : mk ? mk.k === "skip" ? "Pass\xE9e" : "\u2713 Faite" : "&nbsp;") + "</small>" + esc(s.name) + "</h3></div><small>" + esc(s.sub) + ", " + n + " s\xE9ries</small>" + ex.map((e) => {
         if (e.lp) {
           const x = lpNext2(s.id, e);
           return '<div class="pe m"><b>' + esc(e.name) + "</b><span>" + e.lp.sets + " \xD7 " + e.lp.reps + " \xB7 " + fk(x.kg) + " kg</span></div>";
@@ -912,7 +927,7 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
   }, exCard2 = function(ei) {
     const d = S.draft, de = d.ex[ei], ex = exDef(d.sid, de.id), last = d.ex.length - 1;
     const mk = "E:" + ex.id, img = MED[mk] || exDefImg(ex.id), ctl = '<button class="mv" data-act="media" data-k="' + mk + '" aria-label="Photo ou vid\xE9o de ' + esc(ex.name) + '">' + ICON.cam + '</button><button class="mv" data-act="up" data-e="' + ei + '" aria-label="Monter l\u2019exercice"' + (ei === 0 ? " disabled" : "") + ">" + ICON.up + '</button><button class="mv" data-act="down" data-e="' + ei + '" aria-label="Descendre l\u2019exercice"' + (ei === last ? " disabled" : "") + ">" + ICON.down + "</button>";
-    let head = img ? '<div class="exbg">' + medHTML2(mk, exDefImg(ex.id)) + '</div><div class="exbc">' + ctl + '</div><div class="exbt"><h3>' + esc(ex.name) + "</h3>" + (de.lp ? '<div class="big">' + fk(de.lp.kg) + "<em>kg</em><small>" + de.lp.sets + " \xD7 " + de.lp.reps + "</small></div>" : "") + "</div>" : '<div class="exh"><h3>' + esc(ex.name) + "</h3>" + ctl + "</div>";
+    let head = img ? '<div class="exbg' + (noGrain(mk) ? " clean" : "") + '">' + medHTML2(mk, exDefImg(ex.id)) + '</div><div class="exbc">' + ctl + '</div><div class="exbt"><h3>' + esc(ex.name) + "</h3>" + (de.lp ? '<div class="big">' + fk(de.lp.kg) + "<em>kg</em><small>" + de.lp.sets + " \xD7 " + de.lp.reps + "</small></div>" : "") + "</div>" : '<div class="exh"><h3>' + esc(ex.name) + "</h3>" + ctl + "</div>";
     let body = "", prev;
     if (de.lp) {
       const n = lpNext2(d.sid, ex), m = de.lp;
@@ -1088,7 +1103,7 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
     return '<header class="top"><div><h1>R\xE9glages</h1></div></header><section class="card"><h2>Mouvements principaux</h2><p class="sub">Saut de charge apr\xE8s une r\xE9ussite, et correction de la charge si besoin (\xE7a remet le compteur d\u2019\xE9checs \xE0 z\xE9ro).</p>' + LPLIST.map(([sid, id, nm]) => {
       const key = sid + "." + id, n = lpNext2(sid, exDef(sid, id));
       return '<div class="row"><span><b>' + nm + '</b><br><small style="color:var(--mute);white-space:nowrap">prochaine : ' + fk(n.kg) + ' kg</small></span><span class="in"><select data-inc="' + key + '" aria-label="Saut ' + nm + '" style="width:96px;margin-right:6px"><option value="2.5"' + (incOf(key) === 2.5 ? " selected" : "") + '>+2,5</option><option value="1.25"' + (incOf(key) === 1.25 ? " selected" : "") + '>+1,25</option><option value="5"' + (incOf(key) === 5 ? " selected" : "") + '>+5</option></select><button class="ghost" data-act="fixlp" data-k="' + key + '" data-n="' + nm + '">Corriger</button></span></div>';
-    }).join("") + '</section><section class="card"><h2>Mode deload</h2><label class="row" style="border:0"><span>S\xE9ances l\xE9g\xE8res : m\xEAmes charges, moiti\xE9 des s\xE9ries. N\u2019avance pas la progression.</span><input type="checkbox" id="deload"' + (S.deload ? " checked" : "") + '></label></section><section class="card"><h2>Calculer mon max</h2><label class="row"><span>Mouvement</span><select id="calc-lift">' + ["squat", "bench", "deadlift"].map((l) => '<option value="' + l + '">' + LIFT[l] + "</option>").join("") + '</select></label><label class="row"><span>Charge (kg)</span><input id="calc-kg" inputmode="decimal" placeholder="100"></label><label class="row"><span>Reps faites</span><input id="calc-reps" inputmode="numeric" placeholder="3"></label><label class="row"><span>Reps en r\xE9serve</span><input id="calc-rir" inputmode="numeric" placeholder="2"></label><div class="calc"><b id="calc-out">\u2013</b></div></section><section class="card"><h2>Photos et vid\xE9os de fond</h2><p class="sub">Ajoute-les avec l\u2019appareil photo sur l\u2019accueil (pour la s\xE9ance) ou sur un exercice pendant la s\xE9ance. Vid\xE9os : 60 secondes max, en boucle et sans le son. Elles restent sur ce t\xE9l\xE9phone, hors de la sauvegarde copi\xE9e.</p><label class="row" style="margin-top:10px"><span>Noir et blanc par d\xE9faut sur mes nouvelles photos</span><input type="checkbox" id="phfx"' + (S.phfx !== false ? " checked" : "") + "></label>" + Object.keys(MED).map((k) => '<div class="phl"><i style="' + stillStyle2(k, "") + '"></i><span>' + esc(keyName2(k)) + (MED[k].type === "vid" ? "<small>Vid\xE9o</small>" : "") + '</span><button class="ghost" data-act="media" data-k="' + esc(k) + '">Recadrer</button></div>').join("") + '</section><section class="card"><h2>Ordre des exercices</h2><p class="sub">Tu le changes avec les fl\xE8ches pendant une s\xE9ance.</p><button class="ghost" data-act="resetorder" style="margin-top:10px">Revenir \xE0 l\u2019ordre d\u2019origine</button></section><section class="card"><h2>Sauvegarde</h2><p class="sub">Tes s\xE9ances sont enregistr\xE9es sur ce t\xE9l\xE9phone. Sauvegarde-les de temps en temps (dans une note par exemple).</p><button class="ghost wide-b" data-act="copy">Copier mes donn\xE9es</button>' + (navigator.share ? '<button class="ghost wide-b" data-act="share">Partager mes donn\xE9es</button>' : "") + '<textarea id="data" placeholder="Colle ici une sauvegarde pour l\u2019importer"></textarea><button class="ghost wide-b" data-act="import">Importer</button></section><section class="card"><button class="danger wide-b" data-act="reset" style="margin:0">Tout r\xE9initialiser</button></section>';
+    }).join("") + '</section><section class="card"><h2>Mode deload</h2><label class="row" style="border:0"><span>S\xE9ances l\xE9g\xE8res : m\xEAmes charges, moiti\xE9 des s\xE9ries. N\u2019avance pas la progression.</span><input type="checkbox" id="deload"' + (S.deload ? " checked" : "") + '></label></section><section class="card"><h2>Calculer mon max</h2><label class="row"><span>Mouvement</span><select id="calc-lift">' + ["squat", "bench", "deadlift"].map((l) => '<option value="' + l + '">' + LIFT[l] + "</option>").join("") + '</select></label><label class="row"><span>Charge (kg)</span><input id="calc-kg" inputmode="decimal" placeholder="100"></label><label class="row"><span>Reps faites</span><input id="calc-reps" inputmode="numeric" placeholder="3"></label><label class="row"><span>Reps en r\xE9serve</span><input id="calc-rir" inputmode="numeric" placeholder="2"></label><div class="calc"><b id="calc-out">\u2013</b></div></section><section class="card"><h2>Photos et vid\xE9os de fond</h2><p class="sub">Ajoute-les avec l\u2019appareil photo sur l\u2019accueil (pour la s\xE9ance) ou sur un exercice pendant la s\xE9ance. Vid\xE9os : 60 secondes max, en boucle et sans le son. Elles restent sur ce t\xE9l\xE9phone, hors de la sauvegarde copi\xE9e.</p><label class="row" style="margin-top:10px"><span>Noir et blanc par d\xE9faut sur mes nouvelles photos</span><input type="checkbox" id="phfx"' + (S.phfx !== false ? " checked" : "") + '></label><label class="row"><span>Effet d\xE9cal\xE9 rouge et bleu par d\xE9faut</span><input type="checkbox" id="phed"' + (S.phed === true ? " checked" : "") + "></label>" + Object.keys(MED).map((k) => '<div class="phl"><i style="' + stillStyle2(k, "") + '"></i><span>' + esc(keyName2(k)) + (MED[k].type === "vid" ? "<small>Vid\xE9o</small>" : "") + '</span><button class="ghost" data-act="media" data-k="' + esc(k) + '">Recadrer</button></div>').join("") + '</section><section class="card"><h2>Ordre des exercices</h2><p class="sub">Tu le changes avec les fl\xE8ches pendant une s\xE9ance.</p><button class="ghost" data-act="resetorder" style="margin-top:10px">Revenir \xE0 l\u2019ordre d\u2019origine</button></section><section class="card"><h2>Sauvegarde</h2><p class="sub">Tes s\xE9ances sont enregistr\xE9es sur ce t\xE9l\xE9phone. Sauvegarde-les de temps en temps (dans une note par exemple).</p><button class="ghost wide-b" data-act="copy">Copier mes donn\xE9es</button>' + (navigator.share ? '<button class="ghost wide-b" data-act="share">Partager mes donn\xE9es</button>' : "") + '<textarea id="data" placeholder="Colle ici une sauvegarde pour l\u2019importer"></textarea><button class="ghost wide-b" data-act="import">Importer</button></section><section class="card"><button class="danger wide-b" data-act="reset" style="margin:0">Tout r\xE9initialiser</button></section>';
   }, nav2 = function() {
     return '<nav class="nav">' + [["home", "Accueil"], ["plan", "Programme"], ["hist", "Historique"], ["prog", "Progr\xE8s"], ["set", "R\xE9glages"]].map(([k, l]) => '<button data-act="nav" data-v="' + k + '" class="' + (view === k ? "on" : "") + '">' + ICON[k] + "<span>" + l + "</span></button>").join("") + "</nav>";
   }, render2 = function() {
@@ -1272,7 +1287,10 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
   let DB = null, MED = {}, pickKey = null, CR = null, vio = null;
   const bgu = (u) => u ? "background-image:url('" + u + "')" : "";
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
-  const medSrc = (m) => m.type === "vid" ? m.src : m.fx && m.f ? m.f : m.o;
+  const imgSrc = (m, bw, ed) => ed ? (bw ? m.f : m.c) || m.o : m.o;
+  const cssBw = (m, bw, ed) => bw && !(m.type === "img" && ed && m.f);
+  const medSrc = (m) => m.type === "vid" ? m.src : imgSrc(m, m.bw, m.ed);
+  const noGrain = (k) => !!MED[k] && !MED[k].ed;
   const medStill = (m) => m.type === "vid" ? m.poster || "" : medSrc(m);
   const heroDef = (sid) => "img/hero_" + SIMG[sid] + ".jpg", thDef = (sid) => "img/th_" + SIMG[sid] + ".jpg", banDef = (sid) => "img/ban_" + SIMG[sid] + ".jpg";
   const exDefImg = (id) => EIMG[id] ? "img/hero_" + EIMG[id] + ".jpg" : "";
@@ -1330,6 +1348,23 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
     }
     if (Object.keys(MED).length) render2();
   }
+  async function bakeFor(k, bw, ed) {
+    const m = MED[k];
+    if (!m || m.type !== "img" || !ed) return;
+    const rec = m.rec;
+    if (bw ? rec.fxi : rec.fxc) return;
+    try {
+      const im = await loadImg2(m.o), c = document.createElement("canvas");
+      c.width = im.naturalWidth;
+      c.height = im.naturalHeight;
+      c.getContext("2d").drawImage(im, 0, 0);
+      const out = await canvasOut2(fxCanvas2(c, bw), 0.78);
+      if (bw) rec.fxi = out;
+      else rec.fxc = out;
+      addMed2(rec);
+    } catch (e) {
+    }
+  }
   async function importPhoto(file, k) {
     const u = URL.createObjectURL(file);
     let im;
@@ -1348,8 +1383,14 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
     c.height = h;
     c.getContext("2d").drawImage(im, 0, 0, w, h);
     URL.revokeObjectURL(u);
-    const orig = await canvasOut2(c, 0.8), fxi = await canvasOut2(fxCanvas2(c), 0.78);
-    return { k, type: "img", orig, fxi, crop: { x: 50, y: 50, z: 1 }, fx: S.phfx !== false };
+    const bw = S.phfx !== false, ed = S.phed === true, orig = await canvasOut2(c, 0.8);
+    const rec = { k, type: "img", orig, fxi: null, fxc: null, crop: { x: 50, y: 50, z: 1 }, bw, ed };
+    if (ed) {
+      const out = await canvasOut2(fxCanvas2(c, bw), 0.78);
+      if (bw) rec.fxi = out;
+      else rec.fxc = out;
+    }
+    return rec;
   }
   async function importVideo(file, k) {
     if (!DB) {
@@ -1365,7 +1406,7 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
       toast2("Vid\xE9o trop longue : 60 secondes max");
       return null;
     }
-    return { k, type: "vid", blob: file.slice(0, file.size, file.type || "video/mp4"), poster: inf.poster, crop: { x: 50, y: 50, z: 1 }, fx: false };
+    return { k, type: "vid", blob: file.slice(0, file.size, file.type || "video/mp4"), poster: inf.poster, crop: { x: 50, y: 50, z: 1 }, bw: false, ed: false };
   }
   async function importMedia(file, k) {
     const vid = /^video\//.test(file.type) || /\.(mov|mp4|m4v)$/i.test(file.name || "");
@@ -1393,18 +1434,11 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
     const m = MED[CR.k];
     if (!m) return closeSheet2();
     const rec = m.rec;
+    await bakeFor(CR.k, CR.bw, CR.ed);
     rec.crop = { x: Math.round(CR.x * 10) / 10, y: Math.round(CR.y * 10) / 10, z: +CR.z };
-    rec.fx = !!CR.fx;
-    if (rec.type === "img" && rec.fx && !rec.fxi) {
-      try {
-        const im = await loadImg2(m.o), c = document.createElement("canvas");
-        c.width = im.naturalWidth;
-        c.height = im.naturalHeight;
-        c.getContext("2d").drawImage(im, 0, 0);
-        rec.fxi = await canvasOut2(fxCanvas2(c), 0.78);
-      } catch (e) {
-      }
-    }
+    rec.bw = !!CR.bw;
+    rec.ed = rec.type === "img" && !!CR.ed;
+    delete rec.fx;
     try {
       await mPut2(rec);
     } catch (e) {
@@ -1416,9 +1450,9 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
     toast2("Cadrage enregistr\xE9");
   }
   const LPLIST = [["LA", "squat", "Squat"], ["UA", "bench", "Bench lourd"], ["UB", "bench", "Bench 5\xD75"], ["LB", "deadlift", "Deadlift"], ["LB", "squatp", "Squat pause"]];
-  const KEY = "pbstreet-v1", DAY = 864e5, VERSION = "2026-12-19-6";
+  const KEY = "pbstreet-v1", DAY = 864e5, VERSION = "2026-12-19-7";
   let newVer = null;
-  const def = () => ({ v: 5, tour: { n: 1, marks: {} }, lpStart: {}, inc: {}, deload: false, phfx: true, maxes: { squat: 100, bench: 97.5, deadlift: 122.5 }, start5: 80, draft: null, order: {}, body: [], goal: 80, updatedAt: 0 });
+  const def = () => ({ v: 5, tour: { n: 1, marks: {} }, lpStart: {}, inc: {}, deload: false, phfx: true, phed: false, maxes: { squat: 100, bench: 97.5, deadlift: 122.5 }, start5: 80, draft: null, order: {}, body: [], goal: 80, updatedAt: 0 });
   let S = def(), W = [], view = "home", openW = null, rest = null, restI = null, lastCalc = 0, sel = null;
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const fk = (x) => {
@@ -1683,13 +1717,21 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
       const k = pickKey;
       closeSheet2();
       importMedia(i.files[0], k);
-    } else if (i.id === "cropfx" && CR) {
-      CR.fx = i.checked;
-      const f = document.getElementById("cropf");
-      if (f) {
-        f.innerHTML = cropMedia2();
-        startVideos2();
-      }
+    } else if ((i.id === "cropbw" || i.id === "croped") && CR) {
+      if (i.id === "cropbw") CR.bw = i.checked;
+      else CR.ed = i.checked;
+      const k = CR.k, bw = CR.bw, ed = CR.ed;
+      bakeFor(k, bw, ed).then(() => {
+        const f = document.getElementById("cropf");
+        if (f && CR && CR.k === k) {
+          f.innerHTML = cropMedia2();
+          startVideos2();
+        }
+      });
+    } else if (i.id === "phed") {
+      S.phed = i.checked;
+      touch2();
+      toast2(S.phed ? "Effet d\xE9cal\xE9 activ\xE9 pour les prochaines photos" : "Effet d\xE9cal\xE9 d\xE9sactiv\xE9 pour les prochaines photos");
     } else if (i.id === "phfx") {
       S.phfx = i.checked;
       touch2();
