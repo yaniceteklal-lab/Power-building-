@@ -165,6 +165,48 @@ h3{font:700 18px/1.2 IS,sans-serif;margin:0}
 .alt .lk{flex:none;margin-left:12px;min-height:44px}
 .alt+.alt{margin-top:0}
 .sb-c.tall{height:86%}
+button:disabled{opacity:.35}
+.two{display:flex;margin:0 0 14px}
+.two .ghost{flex:1;padding:0 8px}
+.two .ghost+.ghost{margin-left:8px}
+.pf{padding:10px}
+.pf .ghost{width:100%}
+.er{display:flex;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.er .mv{flex:none;margin-left:6px;background:none}
+.ern{flex:1;text-align:left;min-height:48px}
+.ern b{display:block;font-size:16px}
+.ern small{display:block;color:var(--mute);font-size:13px}
+.dch{display:flex;flex-wrap:wrap;margin:10px -3px 0}
+.dch button{flex:1 0 44px;min-height:44px;margin:3px;border:1px solid #3a3a3a;border-radius:2px;font-weight:600;font-size:14px;color:var(--mute)}
+.dch.d7 button{flex:1 1 0;margin:2px;font-size:13px}
+.dch button.on{background:#fff;color:#000;border-color:#fff}
+.wk{display:flex}
+.wd{flex:1;min-height:60px;margin-right:3px;padding:7px 2px;text-align:center;border-top:2px solid #2a2a2a}
+.wd:last-child{margin-right:0}
+.wd small{display:block;font-size:12px;color:var(--mute)}
+.wd b{display:block;margin-top:4px;font-size:12px;line-height:1.2;font-weight:600;overflow-wrap:anywhere;word-break:break-word}
+.wd.rd b,.wd.miss b{color:#7a7a7a;font-weight:400}
+.wd.done{border-color:#fff}
+.wd.now{border-color:var(--red);background:#141414}
+.hero.off .med{opacity:.45}
+.wu{padding:9px 0;border-top:1px solid var(--line)}
+.pkg+.wu{border-top:0}
+.wu b{display:block;font-size:16px}
+.wu small{display:block;color:var(--mute);font-size:14px}
+.pv2{display:flex;align-items:center;height:80px;margin:8px 0}
+.pv2 i{font-style:normal;display:flex;align-items:center;justify-content:center;flex:none}
+.pv2 .br{height:9px;width:44px;background:#777}
+.pv2 .br.s{width:22px}
+.pv2 .pl{background:#fff;color:#000;font-size:11px;font-weight:700;margin-right:2px;border-radius:2px}
+.calh{display:flex;align-items:center;justify-content:space-between}
+.calh b{font-size:17px}
+.fl svg{-webkit-transform:rotate(180deg);transform:rotate(180deg)}
+.cg{display:grid;grid-template-columns:repeat(7,1fr);grid-gap:4px;gap:4px;margin-top:6px;text-align:center}
+.cg small{color:var(--mute);font-size:12px}
+.cd{height:38px;display:flex;align-items:center;justify-content:center;font-size:14px;color:#8a8a8a;border-radius:2px;width:100%}
+.cd.on{background:#fff;color:#000;font-weight:700}
+.cd.now{box-shadow:inset 0 0 0 2px var(--red)}
+.hn{margin:0 0 10px;font-size:15px}
 .edr{display:flex;align-items:center;margin-top:8px}
 .edr .n{width:22px;flex:none;font:900 22px/1 BS,sans-serif}
 .edr input{flex:1;text-align:center;padding:8px 2px;height:44px;margin-right:6px}
@@ -292,6 +334,7 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
 .phl span{flex:1;font-weight:600}
 .phl small{display:block;color:var(--mute);font-weight:400;font-size:13px}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}.set.ok{-webkit-animation:none;animation:none}}
+@media(max-width:340px){.wd b{font-size:11px}.mega{font-size:84px!important}.mega.long{font-size:56px!important}}
 @media(max-width:370px){.shd,.set{grid-template-columns:22px minmax(0,1fr) 58px 48px 42px 42px;grid-column-gap:4px;column-gap:4px}.chk{width:42px}.nav button{font-size:11px}.mega{font-size:96px}.kg{font-size:62px}}
 </style>
 </head>
@@ -302,7 +345,19 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
 <input type="file" id="pickbk" tabindex="-1" aria-hidden="true" style="position:fixed;left:-200px;top:0;width:1px;height:1px;opacity:0">
 <input type="file" id="pick" accept="image/*,video/*" tabindex="-1" aria-hidden="true" style="position:fixed;left:-200px;top:0;width:1px;height:1px;opacity:0">
 <script>{
-  let exName2 = function(id) {
+  let useProg2 = function() {
+    P = (S.programs || []).find((p) => p.id === S.prog) || null;
+    SESS = P ? P.ses : [];
+  }, simg2 = function(sid) {
+    const x = sess2(sid);
+    if (!x) return "squat";
+    if (x.img) return x.img;
+    for (const e of x.ex) {
+      const g = (libDef(e.id) || {}).g;
+      if (GIMG[g]) return GIMG[g];
+    }
+    return "deadlift";
+  }, exName2 = function(id) {
     const l = libDef(id);
     if (l) return l.name;
     for (const x of SESS) {
@@ -311,7 +366,7 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
     }
     return id;
   }, keyName2 = function(k) {
-    return k.slice(0, 2) === "S:" ? (sess(k.slice(2)) || { name: k }).name : exName2(k.slice(2));
+    return k.slice(0, 2) === "S:" ? (sess2(k.slice(2)) || { name: "Ancienne s\xE9ance" }).name : exName2(k.slice(2));
   }, idbOpen2 = function() {
     return new Promise((res, rej) => {
       let r;
@@ -689,6 +744,15 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
     window.onmouseup = () => {
       on = false;
     };
+  }, sess2 = function(id) {
+    const f = (x) => x.id === id;
+    let r = SESS.find(f);
+    if (r) return r;
+    for (const p of S.programs || []) {
+      r = p.ses.find(f);
+      if (r) return r;
+    }
+    return STREET.find(f) || null;
   }, exOf2 = function(sid, de) {
     if (!de.alt) return exDef(sid, de.id);
     const l = libDef(de.id) || { name: de.name || de.id, sets: 3, reps: [8, 12], rest: 120 }, f = de.fmt || [l.sets, l.reps[0], l.reps[1]];
@@ -701,22 +765,11 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
       else g.push({ k, r: [x.reps] });
     });
     return g.map((x) => x.k > 0 ? (lest ? "+" : "") + fk(x.k) + " kg \xD7 " + x.r.join(", ") : x.r.join(", ") + " reps").join(" puis ");
-  }, orderedEx2 = function(sid) {
-    const s = sess(sid), o = S.order && S.order[sid];
-    if (!Array.isArray(o)) return s.ex;
-    const out = o.map((id) => s.ex.find((e) => e.id === id)).filter(Boolean);
-    s.ex.forEach((e) => {
-      if (out.indexOf(e) < 0) out.push(e);
-    });
-    return out;
   }, sanitize2 = function() {
-    if (!S.order || typeof S.order !== "object") S.order = {};
     if (!S.lpStart || typeof S.lpStart !== "object") S.lpStart = {};
     if (!S.custom || typeof S.custom !== "object") S.custom = {};
     if (!S.inc || typeof S.inc !== "object") S.inc = {};
     if (!Array.isArray(S.body)) S.body = [];
-    if (!(+S.goal > 0)) S.goal = 80;
-    if (!S.maxes) S.maxes = def().maxes;
     if (!S.tour || typeof S.tour !== "object" || !S.tour.marks) S.tour = { n: 1, marks: {} };
     if ((+S.v || 1) < 5) {
       S.deload = !!(S.pos && S.pos.deload);
@@ -726,9 +779,48 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
       delete S.tip;
       S.v = 5;
     }
+    if (!Array.isArray(S.programs)) S.programs = [];
+    if ((+S.v || 1) < 6) {
+      const ses = clone(STREET), o = S.order || {};
+      ses.forEach((x) => {
+        if (Array.isArray(o[x.id])) {
+          const k = (e) => {
+            const i = o[x.id].indexOf(e.id);
+            return i < 0 ? 99 : i;
+          };
+          x.ex.sort((a, b) => k(a) - k(b));
+        }
+        if (x.id === "UB" && +S.start5 > 0) {
+          const b = x.ex.find((e) => e.id === "bench");
+          if (b) b.lp.start = +S.start5;
+        }
+      });
+      S.programs = [{ id: "street", name: "Powerbuilding Street", days: null, ses }];
+      S.prog = "street";
+      S.lastSid = Number.isInteger(S.last) && STREET[S.last] ? STREET[S.last].id : null;
+      S.track = ["bss", "pullup", "dips"];
+      if (!(+S.goal > 0)) S.goal = 80;
+      delete S.order;
+      delete S.last;
+      delete S.start5;
+      delete S.maxes;
+      S.v = 6;
+    }
+    S.programs = S.programs.filter((p) => p && p.id && Array.isArray(p.ses));
+    if (!Array.isArray(S.track)) S.track = [];
+    if (!S.over || typeof S.over !== "object") S.over = {};
+    if (!Array.isArray(S.seen)) S.seen = [];
+    if (!(+S.bar > 0)) S.bar = 20;
+    if (!Array.isArray(S.plates) || !S.plates.length) S.plates = def().plates;
+    if (!(+S.goal > 0)) S.goal = null;
+    useProg2();
+    if (!P && S.programs.length) {
+      S.prog = S.programs[0].id;
+      useProg2();
+    }
     if (S.draft) {
       const d = S.draft;
-      if (!sess(d.sid) || !Array.isArray(d.ex)) S.draft = null;
+      if (!sess2(d.sid) || !Array.isArray(d.ex)) S.draft = null;
       else {
         d.ex = d.ex.filter((de) => de.alt ? libDef(de.id) || de.name : exDef(d.sid, de.id));
         d.ex.forEach((de) => {
@@ -744,12 +836,13 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
     try {
       const j = JSON.parse(localStorage.getItem(KEY) || "null");
       if (j && j.state) {
-        S = Object.assign(def(), j.state);
         W = Array.isArray(j.workouts) ? j.workouts : [];
+        W.sort((a, b) => a.ts - b.ts);
+        adopt2(j.state);
+        return;
       }
     } catch (e) {
     }
-    W.sort((a, b) => a.ts - b.ts);
     sanitize2();
   }, saveLocal2 = function() {
     try {
@@ -760,6 +853,11 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
   }, touch2 = function() {
     S.updatedAt = Date.now();
     saveLocal2();
+  }, adopt2 = function(st) {
+    const v = st && +st.v || 1;
+    S = Object.assign(def(), st || {});
+    S.v = Math.min(v, 6);
+    sanitize2();
   }, exResult2 = function(e, def2, sid) {
     if (e.res) return e.res;
     const top = Math.max.apply(null, e.sets.map((s) => +s.kg || 0));
@@ -774,7 +872,7 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
     }).filter((h) => h && h.res !== "deload");
   }, lpNext2 = function(sid, ex) {
     const key = sid + "." + ex.id, st = S.lpStart[key], inc = incOf(key);
-    const start = st ? +st.kg : key === "UB.bench" ? S.start5 : ex.lp.start;
+    const start = st ? +st.kg : +ex.lp.start || 20;
     const h = lpHist2(sid, ex);
     if (!h.length) return { kg: start, status: "start", fails: 0, attempt: 1, tries: [] };
     const last = h[h.length - 1];
@@ -800,23 +898,64 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
     if (r > 1) m.push(["rep", s, r - 1]);
     if (s > 1) m.push(["set", s - 1, r]);
     return m;
-  }, baseIdx2 = function() {
-    let last = Number.isInteger(S.last) ? S.last : W.length ? SESS.findIndex((x) => x.id === W[W.length - 1].sid) : -1;
-    return ((last + 1) % 5 + 5) % 5;
-  }, nextIdx2 = function() {
-    const b = baseIdx2();
-    for (let k = 0; k < 5; k++) {
-      const i = (b + k) % 5;
-      if (!S.tour.marks[SESS[i].id]) return i;
+  }, lastIdx2 = function() {
+    let i = S.lastSid ? SESS.findIndex((x) => x.id === S.lastSid) : -1;
+    if (i < 0 && !S.lastSid && W.length) i = SESS.findIndex((x) => x.id === W[W.length - 1].sid);
+    return i;
+  }, nextFrom2 = function(marks, last, pins) {
+    const n = SESS.length;
+    pins = pins || {};
+    for (let k = 1; k <= n; k++) {
+      const i = (last + k) % n;
+      if (!marks[SESS[i].id] && !pins[SESS[i].id]) return i;
     }
-    return b;
+    for (let k = 1; k <= n; k++) {
+      const i = (last + k) % n;
+      if (!pins[SESS[i].id]) return i;
+    }
+    return (last + 1) % n;
+  }, nextIdx2 = function() {
+    const p = P && P.days ? project2(14).find((x) => x.k === "ses") : null;
+    return p ? p.i : nextFrom2(S.tour.marks, lastIdx2());
   }, markTour2 = function(sid, k) {
     S.tour.marks[sid] = { t: Date.now(), k };
-    if (SESS.every((x) => S.tour.marks[x.id])) {
+    if (SESS.length && SESS.every((x) => S.tour.marks[x.id])) {
       S.tour = { n: (S.tour.n || 1) + 1, marks: {} };
       return true;
     }
     return false;
+  }, dayVal2 = function(t) {
+    const o = S.over[isoDay(t)];
+    if (o !== void 0 && (o === 0 || o === 1 || hasS(o))) return o;
+    const v = P.days[dow(t)];
+    return typeof v === "string" ? hasS(v) ? v : 1 : v;
+  }, project2 = function(n) {
+    const out = [], pins = {};
+    let marks = Object.assign({}, S.tour.marks), last = lastIdx2();
+    P.days.forEach((v) => {
+      if (typeof v === "string" && hasS(v)) pins[v] = 1;
+    });
+    for (let d = 0; d < n; d++) {
+      const t = dayAt(d), iso = isoDay(t);
+      if (d === 0) {
+        const w = W.filter((x) => isoDay(x.ts) === iso);
+        if (w.length) {
+          out.push({ t, iso, k: "done", w: w[w.length - 1] });
+          continue;
+        }
+      }
+      const v = dayVal2(t);
+      if (!v || !SESS.length) {
+        out.push({ t, iso, k: "rest" });
+        continue;
+      }
+      const i = typeof v === "string" ? SESS.findIndex((x) => x.id === v) : nextFrom2(marks, last, pins);
+      out.push({ t, iso, k: "ses", i });
+      marks[SESS[i].id] = 1;
+      last = i;
+      if (SESS.every((x) => marks[x.id])) marks = {};
+    }
+    return out;
   }, lastDone2 = function(sid) {
     for (let i = W.length - 1; i >= 0; i--) if (W[i].sid === sid) return W[i];
     return null;
@@ -854,7 +993,8 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
     return { sets: m.sets, reps: m.reps, kg: m.kg };
   }, startSession2 = function(i) {
     const s = SESS[i];
-    S.draft = { sid: s.id, idx: i, start: Date.now(), deload: !!S.deload, ex: orderedEx2(s.id).map((ex) => progEntry2(s.id, ex)) };
+    if (!s || !s.ex.length) return toast2("Ajoute d\u2019abord des exercices");
+    S.draft = { sid: s.id, start: Date.now(), deload: !!S.deload, ex: orderedEx(s.id).map((ex) => progEntry2(s.id, ex)) };
     touch2();
     closeSheet2();
     view = "work";
@@ -882,6 +1022,11 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
     return { id, alt: true, for: orig, name: l.name, fmt: f, rp: [f[1], f[2]], sets: arr };
   }, pkCtx2 = function() {
     const none = { id: null, alt: true, for: null, sets: [] };
+    if (PK.t === "p") return { sid: ES, e: none, all: sess2(ES).ex, orig: null };
+    if (PK.t === "r") {
+      const x = sess2(ES);
+      return { sid: ES, e: { id: x.ex[PK.i].id, alt: true, for: null, sets: [] }, all: x.ex, orig: null };
+    }
     if (PK.t === "n") return { sid: S.draft.sid, e: none, all: S.draft.ex, orig: null };
     if (PK.t === "a") {
       const w2 = W.find((x) => x.id === PK.id);
@@ -896,8 +1041,8 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
   }, pickSheet2 = function(ctx) {
     PK = ctx;
     const c = pkCtx2(), nm = !c.e.id ? "" : c.e.alt ? exName2(c.e.id) : slotName(c.sid, c.e.id);
-    const back = c.orig && c.e.alt && !c.all.some((x) => x !== c.e && x.id === c.orig), add = PK.t === "n" || PK.t === "a";
-    sheet2("<h2>" + (add ? "Ajouter un exercice" : "Remplacer " + esc(nm)) + '</h2><p class="sub">' + (PK.t === "n" ? "Pour cette s\xE9ance seulement, en plus du programme." : PK.t === "a" ? "Un exercice que tu as fait ce jour-l\xE0 et qui manque." : PK.t === "d" ? "Pour cette s\xE9ance seulement. Ton programme et tes charges ne changent pas." : "Choisis ce que tu as vraiment fait ce jour-l\xE0.") + "</p>" + (back ? '<button class="ghost wide-b" data-act="pkgo" data-id="' + esc(c.orig) + '">Remettre ' + esc(slotName(c.sid, c.orig)) + "</button>" : "") + '<div class="pks"><input id="pkq" type="search" autocomplete="off" autocorrect="off" placeholder="Chercher ou cr\xE9er un exercice" aria-label="Chercher ou cr\xE9er un exercice"></div><div id="pkl">' + pickList2("") + "</div>");
+    const back = c.orig && c.e.alt && !c.all.some((x) => x !== c.e && x.id === c.orig), add = PK.t === "n" || PK.t === "a" || PK.t === "p";
+    sheet2("<h2>" + (add ? "Ajouter un exercice" : "Remplacer " + esc(nm)) + '</h2><p class="sub">' + (PK.t === "p" ? "Dans " + esc(sess2(ES).name) + ", pour toutes les prochaines fois." : PK.t === "r" ? "Dans ton programme, pour toutes les prochaines fois." : PK.t === "n" ? "Pour cette s\xE9ance seulement, en plus du programme." : PK.t === "a" ? "Un exercice que tu as fait ce jour-l\xE0 et qui manque." : PK.t === "d" ? "Pour cette s\xE9ance seulement. Ton programme et tes charges ne changent pas." : "Choisis ce que tu as vraiment fait ce jour-l\xE0.") + "</p>" + (back ? '<button class="ghost wide-b" data-act="pkgo" data-id="' + esc(c.orig) + '">Remettre ' + esc(slotName(c.sid, c.orig)) + "</button>" : "") + '<div class="pks"><input id="pkq" type="search" autocomplete="off" autocorrect="off" placeholder="Chercher ou cr\xE9er un exercice" aria-label="Chercher ou cr\xE9er un exercice"></div><div id="pkl">' + pickList2("") + "</div>");
     const el = document.querySelector(".sb-c");
     if (el) el.classList.add("tall");
   }, pickRow2 = function(l) {
@@ -927,7 +1072,7 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
     });
     let h = used.length ? '<p class="pkg">D\xE9j\xE0 mis \xE0 la place</p>' + used.map((id) => pickRow2(libDef(id))).join("") : "";
     if (PK.t === "a") {
-      sess(c.sid).ex.forEach((e) => {
+      sess2(c.sid).ex.forEach((e) => {
         if (!has[e.id] && libDef(e.id)) used.push(e.id);
       });
       if (used.length) h = '<p class="pkg">Au programme de cette s\xE9ance</p>' + used.map((id) => pickRow2(libDef(id))).join("");
@@ -940,6 +1085,14 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
     return h;
   }, pickGo2 = function(id) {
     const c = pkCtx2();
+    if (PK.t === "p" || PK.t === "r") {
+      const x = sess2(ES), i = PK.t === "p" ? x.ex.length : PK.i;
+      x.ex[i] = mkEx2(id);
+      touch2();
+      closeSheet2();
+      render2();
+      return exoSheet2(i);
+    }
     if (PK.t === "a") {
       const plain = exDef(c.sid, id), l = libDef(id) || { sets: 3 }, sets = [];
       for (let k = 0; k < (plain && plain.lp ? plain.lp.sets : l.sets); k++) sets.push({ kg: "", reps: "", rpe: "" });
@@ -1055,7 +1208,7 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
   }, editSheet2 = function(o) {
     ED = o;
     const w = W.find((x) => x.id === o.id);
-    sheet2("<h2>" + esc(o.e.name) + '</h2><p class="sub">' + esc((sess(w.sid) || { name: "" }).name) + ", " + esc(dlong(w.ts)) + "</p>" + (o.k >= 0 ? '<button class="ghost wide-b" data-act="edswap">Changer d\u2019exercice</button>' : "") + '<div id="edr">' + edRows2() + '</div><button class="ghost wide-b" data-act="edadd">+ S\xE9rie</button><button class="btn" data-act="edsave">Enregistrer</button><button class="ghost wide-b" data-act="close">Annuler</button>');
+    sheet2("<h2>" + esc(o.e.name) + '</h2><p class="sub">' + esc(w.name || shortOf(w.sid, w)) + ", " + esc(dlong(w.ts)) + "</p>" + (o.k >= 0 ? '<button class="ghost wide-b" data-act="edswap">Changer d\u2019exercice</button>' : "") + '<div id="edr">' + edRows2() + '</div><button class="ghost wide-b" data-act="edadd">+ S\xE9rie</button><button class="btn" data-act="edsave">Enregistrer</button><button class="ghost wide-b" data-act="close">Annuler</button>');
   }, editHist2 = function(id, k) {
     const e = W.find((x) => x.id === id).ex[k];
     editSheet2({ id, k, e, sets: e.sets.map((x) => ({ kg: fk(x.kg), reps: String(x.reps), rpe: x.rpe ? fk(x.rpe) : "" })) });
@@ -1094,7 +1247,7 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
     touch2();
     reCard2(ei);
   }, finish2 = function() {
-    const d = S.draft, s = sess(d.sid);
+    const d = S.draft, s = sess2(d.sid);
     const ex = d.ex.map((de) => {
       const def2 = exOf2(d.sid, de) || { name: de.id };
       const sets = de.sets.filter((x) => x.done).map((x) => ({ kg: pn(x.kg) || 0, reps: pn(x.reps) || 0, rpe: pn(x.rpe) }));
@@ -1111,10 +1264,11 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
       if (de.cut) o.cut = true;
       return o;
     }).filter((e) => e.sets.length);
-    const w = { id: "w" + d.start.toString(36) + Math.random().toString(36).slice(2, 6), ts: d.start, end: Date.now(), sid: d.sid, deload: !!d.deload, ex };
+    const w = { id: "w" + d.start.toString(36) + Math.random().toString(36).slice(2, 6), ts: d.start, end: Date.now(), sid: d.sid, name: s.name, deload: !!d.deload, ex };
+    if (d.note && d.note.trim()) w.note = d.note.trim().slice(0, 600);
     W.push(w);
     W.sort((a, b) => a.ts - b.ts);
-    S.last = d.idx;
+    S.lastSid = d.sid;
     const nt = markTour2(d.sid, "done");
     S.draft = null;
     rest = null;
@@ -1123,8 +1277,7 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
     view = "home";
     render2();
     window.scrollTo(0, 0);
-    const r = ex.filter((e) => e.res).map((e) => e.res === "ok" ? "\u2713" : e.res === "fail" ? "\u2717" : "~").join(" ");
-    toast2(nt ? "Tour termin\xE9, nouveau tour lanc\xE9" : "S\xE9ance enregistr\xE9e" + (r ? "  " + r : ""));
+    bilan2(w, nt);
   }, addWeight2 = function(kg, t) {
     if (!(kg > 20 && kg < 300)) return toast2("Poids invalide");
     const day = isoDay(t);
@@ -1135,68 +1288,395 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
     render2();
     toast2("Pes\xE9e enregistr\xE9e");
   }, vHome2 = function() {
-    const nx = nextIdx2(), i = sel === null ? nx : sel, s = SESS[i], mk = S.tour.marks, cnt = SESS.filter((x) => mk[x.id]).length, tn = S.tour.n || 1;
+    if (!P) return vWelcome2();
+    if (!SESS.length) return '<header class="top"><div><p class="meta">' + esc(P.name) + '</p><h1>Accueil</h1></div></header><p class="sub">Ce programme n\u2019a pas encore de s\xE9ance.</p><button class="btn" data-act="addses">Cr\xE9er la premi\xE8re s\xE9ance</button><button class="ghost wide-b" data-act="progs">Choisir un autre programme</button>';
+    const pr = P.days ? project2(14) : null, td = pr ? pr[0] : null, nd = pr ? pr.find((x) => x.k === "ses") : null, nx = nd ? nd.i : nextIdx2();
+    if (sel !== null && !SESS[sel]) sel = null;
+    const off = sel === null && !!td && td.k !== "ses" && !S.draft, i = sel === null ? nx : sel, s = SESS[i], mk = S.tour.marks, cnt = SESS.filter((x) => mk[x.id]).length, tn = S.tour.n || 1, n = SESS.length;
     let h = "";
     if (S.draft) {
-      const ds = sess(S.draft.sid);
+      const ds = sess2(S.draft.sid);
       h += '<div class="run"><span><b>' + esc(ds.name) + " en cours</b><small>Commenc\xE9e il y a " + dur((Date.now() - S.draft.start) / 1e3) + '</small></span><button data-act="resume">Reprendre</button></div>';
     }
-    h += '<section class="hero' + (noGrain("S:" + s.id) ? " clean" : "") + '"><div class="hbg">' + medHTML2("S:" + s.id, heroDef(s.id)) + '</div><div class="hbar"><span>' + (i === nx ? "Prochaine s\xE9ance" : "S\xE9ance choisie") + "</span><span>Tour <b>" + tn + '</b></span></div><button class="cam" data-act="media" data-k="S:' + s.id + '" aria-label="Photo ou vid\xE9o de ' + esc(s.name) + '">' + ICON.cam + '</button><div class="httl"><h1 class="mega' + (s.name.length > 8 ? " long" : "") + '">' + esc(s.name) + "</h1><p>" + esc(s.sub) + "</p></div></section>";
+    const ttl = off ? td.k === "rest" ? "Repos" : td.w.name || shortOf(td.w.sid) : s.name, sub = off ? nd ? "Prochaine s\xE9ance : " + s.name + ", " + whenTxt(nd.t) : "Aucune s\xE9ance pr\xE9vue" : subOf(s);
+    const lft = off ? td.k === "rest" ? "Aujourd\u2019hui" : "\u2713 Faite aujourd\u2019hui" : i === nx ? nd ? "Pr\xE9vue " + whenTxt(nd.t) : "Prochaine s\xE9ance" : "S\xE9ance choisie";
+    const hid = off && td.k === "done" && sess2(td.w.sid) ? td.w.sid : s.id;
+    h += '<section class="hero' + (noGrain("S:" + hid) ? " clean" : "") + (off ? " off" : "") + '"><div class="hbg">' + medHTML2("S:" + hid, heroDef(hid)) + '</div><div class="hbar"><span>' + lft + "</span><span>Tour <b>" + tn + "</b></span></div>" + (off ? "" : '<button class="cam" data-act="media" data-k="S:' + s.id + '" aria-label="Photo ou vid\xE9o de ' + esc(s.name) + '">' + ICON.cam + "</button>") + '<div class="httl"><h1 class="mega' + (ttl.length > 8 ? " long" : "") + '">' + esc(ttl) + "</h1><p>" + esc(sub) + "</p></div></section>";
     if (newVer) h += '<div class="upd"><b>Nouvelle version disponible</b><p class="sub" style="margin:2px 0 0">Tes s\xE9ances et tes photos sont conserv\xE9es.</p><button class="btn" data-act="update">Mettre \xE0 jour</button></div>';
     if (S.deload) h += '<div class="banner">Mode deload : m\xEAmes charges, moiti\xE9 des s\xE9ries. D\xE9sactive-le dans R\xE9glages.</div>';
-    if (!S.draft) {
-      const mains = orderedEx2(s.id).filter((e) => e.lp).map((e) => {
-        const n = lpNext2(s.id, e), ns = S.deload ? Math.ceil(e.lp.sets / 2) : e.lp.sets;
-        return '<div class="lift"><div class="lnm"><b>' + esc(e.name) + "</b><span>" + ns + " s\xE9rie" + (ns > 1 ? "s" : "") + " de " + e.lp.reps + '</span></div><div class="kg">' + fk(n.kg) + '<em>kg</em></div><div class="lst">' + statusChip2(n) + "</div></div>";
+    if (off) {
+      h += '<button class="' + (td.k === "rest" ? "btn" : "ghost wide-b") + '" data-act="sel" data-i="' + nx + '">' + (td.k === "rest" ? "M\u2019entra\xEEner quand m\xEAme" : "Faire une autre s\xE9ance") + "</button>";
+      if (td.k === "rest" && S.over[td.iso] === 0) h += '<div class="acts"><button data-act="overset" data-iso="' + td.iso + '" data-v="">Annuler le repos</button></div>';
+    } else if (!S.draft) {
+      const mains = s.ex.filter((e) => e.lp).map((e) => {
+        const q = lpNext2(s.id, e), ns = S.deload ? Math.ceil(e.lp.sets / 2) : e.lp.sets;
+        return '<div class="lift"><div class="lnm"><b>' + esc(e.name) + "</b><span>" + ns + " s\xE9rie" + (ns > 1 ? "s" : "") + " de " + e.lp.reps + '</span></div><div class="kg">' + fk(q.kg) + '<em>kg</em></div><div class="lst">' + statusChip2(q) + "</div></div>";
       }).join("");
-      const acc = orderedEx2(s.id).filter((e) => !e.lp).map((e, k) => {
-        const n = e.name;
-        return esc((mains || k) && /^[A-ZÉ][a-zéè]/.test(n) ? n.charAt(0).toLowerCase() + n.slice(1) : n);
+      const acc = s.ex.filter((e) => !e.lp).map((e, k) => {
+        const q = e.name;
+        return esc((mains || k) && /^[A-ZÉ][a-zéè]/.test(q) ? q.charAt(0).toLowerCase() + q.slice(1) : q);
       }).join(", ");
-      h += mains + '<p class="acc">' + (mains ? "Puis " : "") + acc + '.</p><button class="btn" data-act="start" data-i="' + i + '">Commencer ' + esc(s.name) + "</button>" + tourActs2(i);
+      h += mains + (acc ? '<p class="acc">' + (mains ? "Puis " : "") + acc + ".</p>" : "") + (s.ex.length ? '<button class="btn" data-act="start" data-i="' + i + '">Commencer ' + esc(s.name) + "</button>" : '<button class="btn" data-act="edit" data-id="' + s.id + '">Ajouter des exercices</button>') + tourActs2(i, td && td.k === "ses" && i === nx ? td.iso : "");
     }
-    h += '<div class="tl"><div class="tlh"><span>Tour ' + tn + ", " + cnt + " s\xE9ance" + (cnt > 1 ? "s" : "") + " sur 5</span>" + (cnt ? '<button class="lk" data-act="newtour">Nouveau tour</button>' : "") + '</div><div class="clips">' + SESS.map((x, k) => {
+    if (pr) h += weekStrip2(pr);
+    h += '<div class="tl"><div class="tlh"><span>Tour ' + tn + ", " + cnt + " s\xE9ance" + (cnt > 1 ? "s" : "") + " sur " + n + "</span>" + (cnt ? '<button class="lk" data-act="newtour">Nouveau tour</button>' : "") + '</div><div class="clips">' + SESS.map((x, k) => {
       const m = mk[x.id];
-      return '<button class="clip ' + (m ? m.k === "skip" ? "skip" : "done" : k === nx ? "next" : "todo") + (k === i ? " sel" : "") + '" data-act="sel" data-i="' + k + '" aria-label="' + esc(x.name) + '"><span class="im" style="' + stillStyle2("S:" + x.id, thDef(x.id)) + '"></span><b>' + SHORT[x.id] + "</b><small>" + (m ? m.k === "skip" ? "Pass\xE9e" : "\u2713 " + dshort(m.t) : k === nx ? "\xC0 faire" : "&nbsp;") + "</small></button>";
-    }).join("") + '<i class="head" style="left:' + nx * 20 + '%"></i></div></div>';
+      return '<button class="clip ' + (m ? m.k === "skip" ? "skip" : "done" : k === nx ? "next" : "todo") + (k === i && !off ? " sel" : "") + '" data-act="sel" data-i="' + k + '" aria-label="' + esc(x.name) + '"><span class="im" style="' + stillStyle2("S:" + x.id, thDef(x.id)) + '"></span><b>' + esc(shortOf(x.id)) + "</b><small>" + (m ? m.k === "skip" ? "Pass\xE9e" : "\u2713 " + dshort(m.t) : k === nx ? "\xC0 faire" : "&nbsp;") + "</small></button>";
+    }).join("") + '<i class="head" style="left:' + nx * 100 / n + '%"></i></div></div>';
     const b = bodySorted(), lb = b[b.length - 1], days = lb ? Math.floor((Date.now() - lb.t) / DAY) : 99;
     if (days >= 7) h += '<div class="card"><p class="k">Pes\xE9e de la semaine</p><p class="sub" style="margin:0">' + (lb ? "Derni\xE8re pes\xE9e : " + f1(lb.kg) + " kg, il y a " + days + " jours." : "Aucune pes\xE9e enregistr\xE9e.") + '</p><div class="inl"><input id="bw-quick" inputmode="decimal" placeholder="Poids en kg" aria-label="Poids du jour"><button class="btn sm" data-act="bwquick">Ajouter</button></div></div>';
-    h += '<div class="card"><p class="k">Tes charges</p>' + LPLIST.map(([sid, id, nm]) => {
-      const ex = exDef(sid, id), n = lpNext2(sid, ex);
-      return '<div class="lr"><div class="nm"><b>' + nm + "</b><small>" + SHORT[sid] + ", " + ex.lp.sets + " \xD7 " + ex.lp.reps + '</small></div><div class="ld"><b>' + fk(n.kg) + "</b>" + statusChip2(n) + "</div></div>";
-    }).join("") + bssRow2() + "</div>";
+    const rows = lpList().map(([sid, id, nm]) => {
+      const ex = exDef(sid, id), q = lpNext2(sid, ex);
+      return '<div class="lr"><div class="nm"><b>' + esc(nm) + "</b><small>" + esc(shortOf(sid)) + ", " + ex.lp.sets + " \xD7 " + ex.lp.reps + '</small></div><div class="ld"><b>' + fk(q.kg) + "</b>" + statusChip2(q) + "</div></div>";
+    }).join("") + S.track.map(trackRow2).join("");
+    if (rows) h += '<div class="card"><p class="k">Tes charges</p>' + rows + "</div>";
     return h;
-  }, bssRow2 = function() {
-    const ex = exDef("LA", "bss"), l = lastAny2("bss"), kg = l ? Math.max.apply(null, l.e.sets.map((x) => +x.kg || 0)) : 0, up = l && atTop(l.e.sets, ex.sets, ex.reps[1]);
-    return '<button class="lr" data-act="xs" data-id="bss"><span class="nm"><b>Split squat bulgare</b><small>Lower A, ' + ex.sets + " \xD7 " + rr(ex.reps[0], ex.reps[1]) + ' par jambe</small></span><span class="ld"><b>' + (kg > 0 ? fk(kg) : "\u2013") + '</b><span class="st">' + (kg > 0 ? up ? "Monte la charge" : "Vise une rep de plus" : "Note ta charge \xE0 la prochaine") + "</span></span></button>";
-  }, tourActs2 = function(i) {
+  }, trackRow2 = function(id) {
+    const at = SESS.filter((x) => x.ex.some((e) => e.id === id && !e.lp));
+    if (at.length !== 1) return "";
+    const ex = exDef(at[0].id, id), l = lastAny2(id), kg = l ? Math.max.apply(null, l.e.sets.map((x) => +x.kg || 0)) : 0, up = l && atTop(l.e.sets, ex.sets, ex.reps[1]);
+    return '<button class="lr" data-act="xs" data-id="' + esc(id) + '"><span class="nm"><b>' + esc(ex.name) + "</b><small>" + esc(shortOf(at[0].id)) + ", " + ex.sets + " \xD7 " + rr(ex.reps[0], ex.reps[1]) + '</small></span><span class="ld"><b>' + (kg > 0 ? (ex.lest ? "+" : "") + fk(kg) : l && ex.lest ? "+0" : "\u2013") + '</b><span class="st">' + (l && (kg > 0 || ex.lest) ? up ? "Monte la charge" : "Vise une rep de plus" : "Note ta charge \xE0 la prochaine") + "</span></span></button>";
+  }, tourActs2 = function(i, iso) {
     const s = SESS[i], m = S.tour.marks[s.id];
     if (m) return '<div class="acts"><button data-act="unmark" data-i="' + i + '">' + (m.k === "skip" ? "Remettre dans le tour" : "Retirer du tour") + "</button></div>";
-    return '<div class="acts"><button data-act="skiptour" data-i="' + i + '">Passer</button><button data-act="manual" data-i="' + i + '">D\xE9j\xE0 faite</button></div>';
+    return '<div class="acts">' + (iso ? '<button data-act="overset" data-iso="' + iso + '" data-v="0">Repos aujourd\u2019hui</button>' : "") + '<button data-act="skiptour" data-i="' + i + '">Passer</button><button data-act="manual" data-i="' + i + '">D\xE9j\xE0 faite</button></div>';
+  }, weekStrip2 = function(pr) {
+    const td = dow(Date.now()), cells = DAYN.map((nm, k) => {
+      const t = dayAt(k - td), iso = isoDay(t), ws = W.filter((w) => isoDay(w.ts) === iso);
+      let tx = "\u2013", c = "miss";
+      if (ws.length) {
+        tx = "\u2713 " + shortOf(ws[ws.length - 1].sid, ws[ws.length - 1]);
+        c = "done";
+      } else if (k >= td) {
+        const p = pr[k - td];
+        if (p.k === "ses") {
+          tx = shortOf(SESS[p.i].id);
+          c = "ses";
+        } else {
+          tx = "Repos";
+          c = "rd";
+        }
+      } else if (!dayVal2(t)) {
+        tx = "Repos";
+        c = "rd";
+      }
+      return '<button class="wd ' + c + (k === td ? " now" : "") + '" data-act="day" data-iso="' + iso + '" aria-label="' + nm + " : " + esc(tx) + '"><small>' + nm.charAt(0) + "</small><b>" + esc(tx) + "</b></button>";
+    }).join("");
+    return '<div class="tl"><div class="tlh"><span>Ta semaine</span><button class="lk" data-act="nav" data-v="plan">Changer mes jours</button></div><div class="wk">' + cells + "</div></div>";
+  }, daySheet2 = function(iso) {
+    const t = Date.parse(iso + "T12:00:00"), ws = W.filter((w) => isoDay(w.ts) === iso), past = iso < isoDay(Date.now()), o = S.over[iso];
+    if (ws.length || past) return sheet2("<h2>" + esc(dlong(t)) + "</h2>" + (ws.length ? ws.map((w) => '<div class="lr"><div class="nm"><b>' + esc(w.name || shortOf(w.sid, w)) + "</b><small>" + w.ex.reduce((a, e) => a + e.sets.length, 0) + " s\xE9ries, " + dur((w.end - w.ts) / 1e3) + "</small></div></div>").join("") + '<button class="ghost wide-b" data-act="hist1" data-id="' + esc(ws[ws.length - 1].id) + '">Voir la s\xE9ance</button>' : '<p class="sub">Aucune s\xE9ance ce jour-l\xE0.</p>') + '<button class="ghost wide-b" data-act="close">Fermer</button>');
+    const v = P.days[dow(t)], opt = (val, lb, on) => '<button class="pki" data-act="overset" data-iso="' + iso + '" data-v="' + val + '"><b>' + (on ? "\u2713 " : "") + esc(lb) + "</b></button>";
+    sheet2("<h2>" + esc(dlong(t)) + '</h2><p class="sub">Pour ce jour-l\xE0 seulement. Les s\xE9ances suivantes se d\xE9calent toutes seules.</p>' + opt("", "Comme pr\xE9vu (" + (v === 0 ? "repos" : typeof v === "string" && hasS(v) ? shortOf(v) : "prochaine s\xE9ance") + ")", o === void 0) + (v === 0 ? "" : opt("0", "Repos", o === 0)) + (v === 0 ? opt("1", "Prochaine s\xE9ance", o === 1) : "") + SESS.map((x) => opt(x.id, x.name, o === x.id)).join("") + '<button class="ghost wide-b" data-act="close">Fermer</button>');
   }, vPlan2 = function() {
-    const nx = nextIdx2();
+    if (!P) return vWelcome2();
+    const nx = SESS.length ? nextIdx2() : -1;
     const cards = SESS.map((s, i) => {
-      const ex = orderedEx2(s.id);
-      const n = ex.reduce((a, e) => a + (e.lp ? e.lp.sets : e.sets), 0);
+      const n = s.ex.reduce((a, e) => a + (e.lp ? e.lp.sets : e.sets), 0);
       const mk = S.tour.marks[s.id];
-      return '<div class="ps' + (i === nx ? " now" : "") + '"><div class="psb' + (noGrain("S:" + s.id) ? " clean" : "") + '" style="' + stillStyle2("S:" + s.id, banDef(s.id)) + '"><h3><small>' + (i === nx ? "Prochaine" : mk ? mk.k === "skip" ? "Pass\xE9e" : "\u2713 Faite" : "&nbsp;") + "</small>" + esc(s.name) + "</h3></div><small>" + esc(s.sub) + ", " + n + " s\xE9ries</small>" + ex.map((e) => {
+      return '<div class="ps' + (i === nx ? " now" : "") + '"><div class="psb' + (noGrain("S:" + s.id) ? " clean" : "") + '" style="' + stillStyle2("S:" + s.id, banDef(s.id)) + '"><h3><small>' + (i === nx ? "Prochaine" : mk ? mk.k === "skip" ? "Pass\xE9e" : "\u2713 Faite" : "&nbsp;") + "</small>" + esc(s.name) + "</h3></div><small>" + n + " s\xE9ries</small>" + s.ex.map((e) => {
         if (e.lp) {
           const x = lpNext2(s.id, e);
-          return '<div class="pe m"><b>' + esc(e.name) + "</b><span>" + e.lp.sets + " \xD7 " + e.lp.reps + " \xB7 " + fk(x.kg) + " kg</span></div>";
+          return '<div class="pe m"><b>' + esc(e.name) + "</b><span>" + e.lp.sets + " \xD7 " + e.lp.reps + ", " + fk(x.kg) + " kg</span></div>";
         }
-        const t = accTarget2(s.id, e);
-        return '<div class="pe"><b>' + esc(e.name) + "</b><span>" + esc(t.label) + "</span></div>";
-      }).join("") + "</div>";
+        return '<div class="pe"><b>' + esc(e.name) + "</b><span>" + esc(fmtOf(e)) + "</span></div>";
+      }).join("") + '<div class="pf"><button class="ghost" data-act="edit" data-id="' + s.id + '">Modifier ' + esc(s.name) + "</button></div></div>";
     }).join("");
-    const vol = {};
+    const vol = {}, nc = [];
     SESS.forEach((s) => s.ex.forEach((e) => {
-      const n = e.lp ? e.lp.sets : e.sets;
-      (e.mu || []).forEach((m) => {
-        vol[m] = (vol[m] || 0) + n;
+      const n = e.lp ? e.lp.sets : e.sets, m = muOf(e);
+      if (!m.length && nc.indexOf(e.name) < 0) nc.push(e.name);
+      m.forEach((k) => {
+        vol[k] = (vol[k] || 0) + n;
       });
     }));
     const vl = Object.keys(MU).filter((k) => vol[k]).sort((a, b) => vol[b] - vol[a]).map((k) => "<div><span>" + MU[k] + "</span><b>" + vol[k] + "</b></div>").join("");
-    return '<header class="top"><div><p class="meta">Tour ' + (S.tour.n || 1) + ', la prochaine s\xE9ance est encadr\xE9e</p><h1>Programme</h1></div></header><div class="prg">' + cards + '</div><section class="card"><h2>R\xE8gles de progression</h2><ol class="rules"><li><b>Toutes les reps passent</b> : la charge monte (+2,5 kg, ou +1,25 kg selon tes r\xE9glages).</li><li><b>Une rep ou une s\xE9rie manque</b> : tu refais la m\xEAme charge. C\u2019est 1 \xE9chec sur 3.</li><li><b>Version all\xE9g\xE9e</b> (une rep ou une s\xE9rie de moins, choisie avant) : enregistr\xE9e, mais l\u2019objectif reste \xE0 valider. Ce n\u2019est ni une r\xE9ussite ni un \xE9chec.</li><li><b>3 \xE9checs \xE0 la m\xEAme charge</b> : \u221210 %, puis tu remontes.</li><li><b>Accessoires</b> : tu montes quand toutes tes reps sont en haut de la fourchette.</li><li><b>Exercice remplac\xE9</b> : l\u2019alternative garde son propre suivi. Si tu remplaces un mouvement principal, sa charge ne bouge pas et ce n\u2019est pas un \xE9chec.</li></ol></section><section class="card"><h2>S\xE9ries par muscle</h2><p class="sub">S\xE9ries directes sur un tour des 5 s\xE9ances (le deadlift n\u2019est compt\xE9 nulle part).</p><div class="vol">' + vl + "</div></section>";
+    const days = P.days ? DAYN.map((nm, k) => '<label class="row"><span>' + nm + '</span><select data-day="' + k + '" aria-label="' + nm + '"><option value="0"' + (P.days[k] === 0 ? " selected" : "") + '>Repos</option><option value="1"' + (P.days[k] === 1 || typeof P.days[k] === "string" && !hasS(P.days[k]) ? " selected" : "") + ">Prochaine s\xE9ance</option>" + SESS.map((x) => '<option value="' + x.id + '"' + (P.days[k] === x.id ? " selected" : "") + ">" + esc(x.name) + "</option>").join("") + "</select></label>").join("") + '<p class="sub">\xAB Prochaine s\xE9ance \xBB suit l\u2019ordre du programme : si tu rates un jour, tout se d\xE9cale. Choisis une s\xE9ance pr\xE9cise pour la fixer \xE0 ce jour.</p>' : "";
+    return '<header class="top"><div><p class="meta">' + esc(P.name) + '</p><h1>Programme</h1></div></header><div class="two"><button class="ghost" data-act="progs">Changer de programme</button><button class="ghost" data-act="shareprog">Partager</button></div><div class="prg">' + cards + "</div>" + (SESS.length < 7 ? '<button class="btn" data-act="addses" style="margin:0 0 20px">Ajouter une s\xE9ance</button>' : "") + '<section class="card"><h2>Jours d\u2019entra\xEEnement</h2><label class="row" style="border:0"><span>Caler mes s\xE9ances et mes repos sur la semaine</span><input type="checkbox" id="usedays"' + (P.days ? " checked" : "") + "></label>" + days + '</section><section class="card"><h2>R\xE8gles de progression</h2><ol class="rules"><li><b>Mouvement \xE0 charge qui monte, toutes les reps passent</b> : la charge monte (+2,5 kg, ou ce que tu as r\xE9gl\xE9).</li><li><b>Une rep ou une s\xE9rie manque</b> : tu refais la m\xEAme charge. C\u2019est 1 \xE9chec sur 3.</li><li><b>Version all\xE9g\xE9e</b> (une rep ou une s\xE9rie de moins, choisie avant) : enregistr\xE9e, mais l\u2019objectif reste \xE0 valider. Ce n\u2019est ni une r\xE9ussite ni un \xE9chec.</li><li><b>3 \xE9checs \xE0 la m\xEAme charge</b> : \u221210 %, puis tu remontes.</li><li><b>Fourchette de reps</b> : tu montes la charge quand toutes tes reps sont en haut de la fourchette.</li><li><b>Exercice remplac\xE9</b> : l\u2019alternative garde son propre suivi. Si tu remplaces un mouvement principal, sa charge ne bouge pas et ce n\u2019est pas un \xE9chec.</li></ol></section>' + (vl ? '<section class="card"><h2>S\xE9ries par muscle</h2><p class="sub">S\xE9ries directes sur un tour des ' + SESS.length + " s\xE9ances" + (nc.length ? " (pas compt\xE9 : " + esc(nc.join(", ")) + ")" : "") + '.</p><div class="vol">' + vl + "</div></section>" : "") + '<section class="card"><h2>Ce programme</h2><label class="row" style="border:0"><span>Nom</span><input data-pname="1" maxlength="30" value="' + esc(P.name) + '" style="width:210px;text-align:left"></label><button class="ghost wide-b" data-act="dupprog">Dupliquer ce programme</button><button class="danger wide-b" data-act="delprog">Supprimer ce programme</button></section>';
+  }, tplRows2 = function() {
+    return TPL.map((t) => '<button class="pki" data-act="tpl" data-id="' + t.id + '"><b>' + esc(t.name) + "</b><small>" + esc(t.desc) + "</small></button>").join("");
+  }, vWelcome2 = function() {
+    return '<section class="hero"><div class="hbg">' + medHTML2("S:none", "img/hero_deadlift.jpg") + '</div><div class="httl"><h1 class="mega long">Ton programme</h1><p>Choisis un mod\xE8le ou cr\xE9e le tien. Tu pourras tout modifier apr\xE8s.</p></div></section>' + (isIos() && !solo() ? '<div class="banner">Ajoute d\u2019abord l\u2019app \xE0 ton \xE9cran d\u2019accueil (Partager, puis \xAB Sur l\u2019\xE9cran d\u2019accueil \xBB) et ouvre-la depuis l\u2019ic\xF4ne : ses donn\xE9es sont s\xE9par\xE9es de Safari.</div>' : "") + '<div style="margin-top:14px">' + tplRows2() + '</div><button class="btn" data-act="scratch">Cr\xE9er mon programme</button><button class="ghost wide-b" data-act="pasteprog">J\u2019ai re\xE7u un programme</button><button class="ghost wide-b" data-act="fullload">Restaurer ma sauvegarde</button><p class="sub foot">Sauvegarde en texte : colle-la dans R\xE9glages.</p>';
+  }, mkEx2 = function(id, o) {
+    const l = libDef(id) || { name: id, sets: 3, reps: [8, 12], rest: 120 }, e = { id, name: l.name, rest: l.rest || 120 };
+    if (LNOTE[id]) e.note = LNOTE[id];
+    if (l.lest) e.lest = 1;
+    if (o && o[0] === "lp") e.lp = { sets: o[1], reps: o[2], start: null };
+    else if (o) {
+      e.sets = o[0];
+      e.reps = [o[1], o[2]];
+    } else if (LPIDS.indexOf(id) >= 0 || id === "strict") e.lp = { sets: 3, reps: 5, start: sugKg2(id, 5) || 20 };
+    else {
+      e.sets = l.sets;
+      e.reps = l.reps.slice();
+    }
+    return e;
+  }, sugKg2 = function(id, reps) {
+    let b = 0;
+    W.forEach((w) => w.ex.forEach((e) => {
+      if (e.id === id) e.sets.forEach((x) => {
+        b = Math.max(b, e1(x.kg, x.reps, x.rpe));
+      });
+    }));
+    return b ? Math.max(20, Math.floor(b / (1 + (reps + 2) / 30) / 2.5) * 2.5) : null;
+  }, fromTpl2 = function(t) {
+    const ses = t.ses ? t.ses.map((x) => ({ name: x[0], sub: "", ex: x[1].map((e) => mkEx2(e[0], e.slice(1))) })) : clone(STREET).map((x) => {
+      x.ex.forEach((e) => {
+        if (e.lp) e.lp.start = null;
+      });
+      return x;
+    });
+    return { id: nid("p"), name: t.name, days: t.days.slice(), ses };
+  }, tplSheet2 = function(p, o) {
+    NP = p;
+    o = o || {};
+    const lps = [];
+    p.ses.forEach((x, a) => x.ex.forEach((e, b) => {
+      if (e.lp) lps.push([a, b, x, e]);
+    }));
+    sheet2("<h2>" + esc(p.name) + '</h2><p class="sub">' + (o.sub || p.ses.length + " s\xE9ance" + (p.ses.length > 1 ? "s" : "") + ".") + "</p>" + (o.warn && isIos() && !solo() ? '<div class="banner">Tu es dans Safari. Ajoute l\u2019app \xE0 ton \xE9cran d\u2019accueil et ouvre-la depuis l\u2019ic\xF4ne avant d\u2019ajouter ce programme : ses donn\xE9es sont s\xE9par\xE9es de Safari.</div>' : "") + p.ses.map((x) => '<div class="hx"><div><b>' + esc(x.name) + "</b><span>" + x.ex.map((e) => esc(e.name) + " " + esc(fmtOf(e))).join(", ") + "</span></div></div>").join("") + (lps.length ? '<p class="pkg">Tes charges de d\xE9part</p><p class="sub">Une charge que tu passes avec 2 ou 3 reps en r\xE9serve. Laisse vide pour partir de 20 kg.</p>' + lps.map(([a, b, x, e]) => {
+      const q = sugKg2(e.id, e.lp.reps);
+      return '<label class="row"><span>' + esc(e.name) + " " + e.lp.sets + " \xD7 " + e.lp.reps + '<br><small style="color:var(--mute)">' + esc(x.name) + '</small></span><span class="in"><input inputmode="decimal" data-lps="' + a + "." + b + '" value="' + (q ? fk(q) : "") + '" placeholder="20"> kg</span></label>';
+    }).join("") : "") + '<button class="btn" data-act="adopt">Utiliser ce programme</button><button class="ghost wide-b" data-act="' + (o.code ? "refuse" : "close") + '">' + (o.code ? "Non merci" : "Annuler") + "</button>");
+    NP._code = o.code || null;
+    const el = document.querySelector(".sb-c");
+    if (el) el.classList.add("tall");
+  }, adoptProg2 = function() {
+    const p = NP;
+    if (!p) return;
+    document.querySelectorAll("[data-lps]").forEach((i) => {
+      const [a, b] = i.getAttribute("data-lps").split("."), v = pn(i.value);
+      p.ses[+a].ex[+b].lp.start = v > 0 ? v : 20;
+    });
+    p.ses.forEach((x) => {
+      x.id = nid("s");
+      x.ex.forEach((e) => {
+        if (e.lp && !(+e.lp.start > 0)) e.lp.start = 20;
+      });
+    });
+    if (p._cust) Object.keys(p._cust).forEach((k) => {
+      S.custom[k] = p._cust[k];
+    });
+    if (p._code) S.seen = S.seen.concat(p._code).slice(-30);
+    const dd = p.days || defDays(p.ses.length);
+    p.days = null;
+    delete p._code;
+    delete p._cust;
+    S.programs.push(p);
+    NP = null;
+    activate2(p.id);
+    DC = dd.map((v) => v ? 1 : 0);
+    daysSheet2();
+  }, activate2 = function(id) {
+    if (P) {
+      P.tour = S.tour;
+      P.lastSid = S.lastSid || null;
+    }
+    S.prog = id;
+    useProg2();
+    S.tour = P && P.tour || { n: 1, marks: {} };
+    S.lastSid = P && P.lastSid || null;
+    if (P) {
+      delete P.tour;
+      delete P.lastSid;
+    }
+    S.over = {};
+    sel = null;
+    touch2();
+    view = "home";
+    render2();
+    window.scrollTo(0, 0);
+  }, daysSheet2 = function() {
+    sheet2('<h2>Quels jours tu t\u2019entra\xEEnes ?</h2><p class="sub">Les autres jours sont tes repos. Tu peux changer quand tu veux dans Programme.</p><div class="dch d7">' + DC.map((v, k) => '<button class="' + (v ? "on" : "") + '" data-act="dchip" data-d="' + k + '" aria-pressed="' + (v ? "true" : "false") + '" aria-label="' + DAYN[k] + '">' + DAYN[k].slice(0, 3) + "</button>").join("") + '</div><button class="btn" data-act="dayok">Valider</button><button class="ghost wide-b" data-act="close">Pas de jours fixes</button>');
+  }, progsSheet2 = function() {
+    sheet2("<h2>Tes programmes</h2>" + S.programs.map((p) => '<div class="lr"><div class="nm"><b>' + esc(p.name) + "</b><small>" + p.ses.length + " s\xE9ance" + (p.ses.length > 1 ? "s" : "") + "</small></div>" + (p.id === S.prog ? '<span class="st">Actif</span>' : '<button class="ghost" data-act="useprog" data-id="' + esc(p.id) + '">Utiliser</button>') + "</div>").join("") + '<p class="pkg">Ajouter un mod\xE8le</p>' + tplRows2() + '<button class="btn" data-act="scratch">Cr\xE9er de z\xE9ro</button><button class="ghost wide-b" data-act="pasteprog">J\u2019ai re\xE7u un programme</button><button class="ghost wide-b" data-act="close">Fermer</button>');
+    const el = document.querySelector(".sb-c");
+    if (el) el.classList.add("tall");
+  }, locked2 = function(sid) {
+    if (S.draft && S.draft.sid === sid) {
+      toast2("Termine d\u2019abord ta s\xE9ance en cours");
+      return true;
+    }
+    return false;
+  }, vEdit2 = function() {
+    const s = P && SESS.find((x) => x.id === ES), i = SESS.indexOf(s);
+    if (!s) {
+      view = "plan";
+      return vPlan2();
+    }
+    return '<header class="top"><div><p class="meta">' + esc(P.name) + "</p><h1>" + esc(s.name) + '</h1></div></header><label class="row" style="border:0"><span>Nom</span><input data-sname="1" maxlength="24" value="' + esc(s.name) + '" style="width:210px;text-align:left"></label><section class="card"><h2>Exercices</h2>' + (s.ex.length ? s.ex.map((e, k) => '<div class="er"><button class="ern" data-act="exo" data-e="' + k + '"><b>' + esc(e.name) + "</b><small>" + esc(fmtOf(e)) + (e.lp ? ", " + fk(lpNext2(s.id, e).kg) + " kg" : "") + ", " + restTxt(e.rest) + '</small></button><button class="mv" data-act="exup" data-e="' + k + '" aria-label="Monter ' + esc(e.name) + '"' + (k === 0 ? " disabled" : "") + ">" + ICON.up + '</button><button class="mv" data-act="exdown" data-e="' + k + '" aria-label="Descendre ' + esc(e.name) + '"' + (k === s.ex.length - 1 ? " disabled" : "") + ">" + ICON.down + "</button></div>").join("") : '<p class="sub">Aucun exercice pour l\u2019instant.</p>') + '<button class="btn" data-act="exadd">Ajouter un exercice</button></section><section class="card"><h2>Cette s\xE9ance</h2><div class="two" style="margin-top:10px"><button class="ghost" data-act="sesup"' + (i === 0 ? " disabled" : "") + '>Placer avant</button><button class="ghost" data-act="sesdown"' + (i === SESS.length - 1 ? " disabled" : "") + ">Placer apr\xE8s</button></div>" + (SESS.length < 7 ? '<button class="ghost wide-b" data-act="sesdup">Dupliquer la s\xE9ance</button>' : "") + '<button class="danger wide-b" data-act="sesdel">Supprimer la s\xE9ance</button></section><button class="btn" data-act="nav" data-v="plan">Termin\xE9</button><p class="sub foot">Tout est enregistr\xE9 au fur et \xE0 mesure.</p>';
+  }, exoSheet2 = function(i) {
+    const s = sess2(ES), e = s.ex[i], lp = !!e.lp, key = s.id + "." + e.id, q = lp ? lpNext2(s.id, e).kg : sugKg2(e.id, 5) || 20, n = (id, lb, v, m) => '<label class="row"><span>' + lb + '</span><input id="' + id + '" inputmode="' + (m || "numeric") + '" value="' + esc(v) + '"></label>';
+    EX = { i, lp, kg: q };
+    sheet2("<h2>" + esc(e.name) + '</h2><label class="row" style="border:0"><span>Progression</span><select id="pe-mode" style="width:200px;text-align:left"><option value="dp"' + (lp ? "" : " selected") + '>Fourchette de reps</option><option value="lp"' + (lp ? " selected" : "") + '>Charge qui monte</option></select></label><p class="sub" id="pe-help">' + modeHelp(lp) + "</p>" + n("pe-sets", "S\xE9ries", lp ? e.lp.sets : e.sets) + '<div id="pe-dp"' + (lp ? " hidden" : "") + ">" + n("pe-a", "Reps minimum", lp ? e.lp.reps : e.reps[0]) + n("pe-b", "Reps maximum", lp ? Math.max(8, e.lp.reps + 2) : e.reps[1]) + '</div><div id="pe-lp"' + (lp ? "" : " hidden") + ">" + n("pe-r", "Reps par s\xE9rie", lp ? e.lp.reps : Math.min(5, e.reps[0])) + n("pe-kg", "Charge de la prochaine s\xE9ance (kg)", fk(q), "decimal") + '<label class="row"><span>Saut apr\xE8s une r\xE9ussite</span><select id="pe-inc">' + [1.25, 2.5, 5].map((v) => '<option value="' + v + '"' + (incOf(key) === v ? " selected" : "") + ">+" + fk(v) + " kg</option>").join("") + "</select></label></div>" + n("pe-rest", "Repos (secondes)", e.rest || 0) + '<label class="row"><span>Poids du corps, je note le lest</span><input type="checkbox" id="pe-lest"' + (e.lest ? " checked" : "") + '></label><label class="row"><span>Nom affich\xE9</span><input id="pe-name" maxlength="40" value="' + esc(e.name) + '" style="width:200px;text-align:left"></label><label class="row" style="display:block"><span>Note</span><textarea id="pe-note" maxlength="160" style="min-height:64px;margin-left:0" placeholder="Une consigne \xE0 garder en t\xEAte">' + esc(e.note || "") + '</textarea></label><button class="btn" data-act="exosave">Enregistrer</button><button class="ghost wide-b" data-act="exrep">Changer d\u2019exercice</button><button class="danger wide-b" data-act="exdel">Retirer de la s\xE9ance</button>');
+    const el = document.querySelector(".sb-c");
+    if (el) el.classList.add("tall");
+  }, exoSave2 = function() {
+    const s = sess2(ES), e = s.ex[EX.i], v = (id) => pn(document.getElementById(id).value), lp = document.getElementById("pe-mode").value === "lp", sets = Math.round(v("pe-sets") || 0), rs = Math.round(v("pe-rest") || 0);
+    if (!(sets >= 1 && sets <= 12)) return toast2("S\xE9ries : entre 1 et 12");
+    if (rs < 0 || rs > 1200) return toast2("Repos : 20 minutes maximum");
+    if (lp) {
+      const r = Math.round(v("pe-r") || 0), kg = v("pe-kg");
+      if (!(r >= 1 && r <= 30)) return toast2("Reps : entre 1 et 30");
+      if (!(kg > 0)) return toast2("Note une charge");
+      const key = s.id + "." + e.id, was = !!e.lp;
+      e.lp = { sets, reps: r, start: was ? e.lp.start : kg };
+      delete e.sets;
+      delete e.reps;
+      S.inc[key] = +document.getElementById("pe-inc").value;
+      if (!was || Math.abs(kg - EX.kg) > 0.01) S.lpStart[key] = { kg, since: Date.now() };
+    } else {
+      const a = Math.round(v("pe-a") || 0), b = Math.max(a, Math.round(v("pe-b") || 0));
+      if (!(a >= 1 && b <= 300)) return toast2("Reps invalides");
+      delete e.lp;
+      e.sets = sets;
+      e.reps = [a, b];
+    }
+    e.rest = rs;
+    if (document.getElementById("pe-lest").checked) e.lest = 1;
+    else delete e.lest;
+    const nm = document.getElementById("pe-name").value.trim(), nt = document.getElementById("pe-note").value.trim();
+    if (nm) e.name = nm;
+    if (nt) e.note = nt;
+    else delete e.note;
+    touch2();
+    closeSheet2();
+    render2();
+    toast2("Exercice enregistr\xE9");
+  }, progCode2 = function(p) {
+    const cust = {}, trim = (a) => {
+      while (a.length && (a[a.length - 1] === "" || a[a.length - 1] === 0)) a.pop();
+      return a;
+    };
+    const ses = p.ses.map((x) => [x.name, x.ex.map((e) => {
+      const l = LIBM[e.id];
+      if (!l) {
+        const c = S.custom[e.id] || {};
+        cust[e.id] = [c.name || e.name, c.g || "perso"];
+      }
+      const nm = e.name === (l || S.custom[e.id] || {}).name ? "" : e.name, nt = e.note === LNOTE[e.id] ? "" : e.note || "-";
+      return trim(e.lp ? [e.id, 1, e.lp.sets, e.lp.reps, 0, e.rest || 0, e.lest ? 1 : 0, nt, nm] : [e.id, 0, e.sets, e.reps[0], e.reps[1], e.rest || 0, e.lest ? 1 : 0, nt, nm]);
+    }), x.sub || ""]);
+    const days = p.days ? p.days.map((v) => typeof v === "string" ? Math.max(1, 2 + p.ses.findIndex((x) => x.id === v)) : v) : 0;
+    return b64e(JSON.stringify([1, p.name, days, ses, cust]));
+  }, readProg2 = function(txt) {
+    let t = String(txt || "").trim();
+    const k = t.indexOf("#p=");
+    if (k >= 0) t = t.slice(k + 3);
+    t = t.split(/[\s&]/)[0];
+    const j = JSON.parse(b64d(t)), st = (x, n) => String(x == null ? "" : x).slice(0, n), nu = (x, a, b, d) => {
+      x = Math.round(+x);
+      return x >= a && x <= b ? x : d;
+    };
+    if (!Array.isArray(j) || j[0] !== 1 || !Array.isArray(j[3]) || !j[3].length) throw new Error("format");
+    const cust = {}, map = {}, cs = j[4] && typeof j[4] === "object" ? j[4] : {};
+    Object.keys(cs).slice(0, 60).forEach((id, i) => {
+      const nm = st(cs[id] && cs[id][0], 40);
+      if (!nm) return;
+      const same = Object.keys(S.custom).find((q2) => nrm(S.custom[q2].name) === nrm(nm));
+      if (same) {
+        map[id] = same;
+        return;
+      }
+      const q = nid("x_") + i;
+      map[id] = q;
+      cust[q] = { id: q, name: nm, g: GRP[cs[id][1]] ? cs[id][1] : "perso", sets: 3, reps: [8, 12], rest: 120, lest: 0, aka: "" };
+    });
+    const ses = j[3].slice(0, 7).map((x, n) => ({ name: st(x[0], 24) || "S\xE9ance " + (n + 1), sub: st(x[2], 80), ex: (Array.isArray(x[1]) ? x[1] : []).slice(0, 20).map((e) => {
+      const id = LIBM[e[0]] ? e[0] : map[e[0]];
+      if (!id) return null;
+      const l = LIBM[id] || cust[id] || S.custom[id], o = { id, name: st(e[8], 40) || l.name, rest: nu(e[5], 0, 1200, 0) };
+      if (e[1]) o.lp = { sets: nu(e[2], 1, 12, 3), reps: nu(e[3], 1, 30, 5), start: null };
+      else {
+        o.sets = nu(e[2], 1, 12, 3);
+        const a = nu(e[3], 1, 300, 8);
+        o.reps = [a, Math.max(a, nu(e[4], 1, 300, a))];
+      }
+      if (e[6]) o.lest = 1;
+      const nt = e[7] === "-" ? "" : st(e[7], 160) || LNOTE[id] || "";
+      if (nt) o.note = nt;
+      return o;
+    }).filter((e, q, arr) => e && arr.findIndex((z) => z && z.id === e.id) === q) }));
+    return { code: t, p: { id: nid("p"), name: st(j[1], 30) || "Programme re\xE7u", days: Array.isArray(j[2]) && j[2].length === 7 ? j[2].map((v) => v ? 1 : 0) : null, ses, _cust: cust } };
+  }, shareProg2 = function() {
+    const url = location.origin + location.pathname + "#p=" + progCode2(P);
+    sheet2("<h2>Partager " + esc(P.name) + '</h2><p class="sub">Le lien contient les s\xE9ances et les exercices, jamais tes charges ni ton historique. S\u2019il a d\xE9j\xE0 l\u2019app, il le colle dans Programme, \xAB Changer de programme \xBB, puis \xAB J\u2019ai re\xE7u un programme \xBB.</p>' + (navigator.share ? '<button class="btn" data-act="sharego">Envoyer le lien</button>' : "") + '<button class="' + (navigator.share ? "ghost wide-b" : "btn") + '" data-act="sharecopy">Copier le lien</button><textarea id="plink" readonly>' + esc(url) + '</textarea><button class="ghost wide-b" data-act="close">Fermer</button>');
+  }, hashProg2 = function() {
+    try {
+      if (location.hash.indexOf("#p=") !== 0) return;
+      const r = readProg2(location.hash), k = sum(r.code);
+      if (S.seen.indexOf(k) >= 0) return;
+      tplSheet2(r.p, { sub: "Quelqu\u2019un t\u2019a partag\xE9 ce programme.", code: k, warn: 1 });
+    } catch (e) {
+      toast2("Lien de programme illisible");
+    }
+  }, platesFor2 = function(kg) {
+    let r = (kg - S.bar) / 2;
+    if (r < -0.01) return null;
+    const o = [];
+    S.plates.slice().sort((a, b) => b - a).forEach((p) => {
+      while (r >= p - 1e-3) {
+        o.push(p);
+        r -= p;
+      }
+    });
+    return Math.abs(r) < 0.01 ? o : null;
+  }, plateTxt2 = function(kg) {
+    const o = platesFor2(kg);
+    if (!o) return kg < S.bar ? "Moins que la barre" : "Impossible avec tes disques";
+    return o.length ? o.map(fk).join(" + ") + " de chaque c\xF4t\xE9" : "Barre seule";
+  }, plateViz2 = function(kg) {
+    const o = platesFor2(kg);
+    return o && o.length ? '<div class="pv2" aria-hidden="true"><i class="br"></i>' + o.map((p) => '<i class="pl" style="height:' + Math.round(26 + Math.min(p, 25) * 1.9) + "px;width:" + (p >= 10 ? 22 : 16) + 'px">' + fk(p) + "</i>").join("") + '<i class="br s"></i></div>' : "";
+  }, toolSheet2 = function(ei) {
+    const d = S.draft, de = d.ex[ei], ex = exOf2(d.sid, de), bar = BARB.indexOf(de.id) >= 0, f = de.sets.find((x) => pn(x.kg) > 0), T = de.lp ? +de.lp.kg : f ? pn(f.kg) : 0;
+    if (!(T > 0)) return toast2("Note d\u2019abord ta charge");
+    const step = bar ? 2 * Math.min.apply(null, S.plates) : 2.5, rd = (x) => bar ? Math.max(S.bar, S.bar + Math.round((x - S.bar) / step) * step) : Math.max(step, Math.round(x / step) * step);
+    const st = [], add = (kg, r) => {
+      if (kg < T - 0.01 && !st.some((x) => Math.abs(x[0] - kg) < 0.01)) st.push([kg, r]);
+    };
+    if (bar && PULLF.indexOf(de.id) < 0) add(S.bar, 10);
+    add(rd(T * 0.5), 5);
+    add(rd(T * 0.7), 3);
+    add(rd(T * 0.85), de.rp[0] <= 5 ? 1 : 2);
+    st.sort((a, b) => a[0] - b[0]);
+    sheet2("<h2>" + esc(ex.name) + '</h2><p class="pkg">\xC9chauffement</p>' + (st.length ? st.map((x) => '<div class="wu"><b>' + fk(x[0]) + " kg \xD7 " + x[1] + "</b><small>" + (bar ? esc(plateTxt2(x[0])) : "") + "</small></div>").join("") : '<p class="sub">Charge l\xE9g\xE8re : 1 ou 2 s\xE9ries faciles suffisent.</p>') + '<p class="pkg">S\xE9ries de travail</p><div class="wu"><b>' + fk(T) + " kg \xD7 " + rr(de.rp[0], de.rp[1]) + "</b><small>" + (bar ? esc(plateTxt2(T)) : "") + "</small></div>" + (bar ? plateViz2(T) : "") + '<p class="sub">' + (bar ? "Barre de " + fk(S.bar) + " kg. Change la barre et les disques dans R\xE9glages. " : "") + 'Repose-toi 1 \xE0 2 minutes entre les s\xE9ries d\u2019\xE9chauffement. Elles ne sont pas enregistr\xE9es.</p><button class="ghost wide-b" data-act="close">Fermer</button>');
+  }, records2 = function(w) {
+    const out = [];
+    w.ex.forEach((e) => {
+      const lest = !!(libDef(e.id) || {}).lest, mx = (t) => Math.max.apply(null, [0].concat(t.map((x) => +x.kg || 0))), me = (t, ts) => Math.max.apply(null, [0].concat(t.map((x) => e1((+x.kg || 0) + (lest ? bwAt2(ts) : 0), x.reps, x.rpe))));
+      let pk = 0, pe = 0, n = 0;
+      W.forEach((o) => {
+        if (o.id === w.id || o.ts >= w.ts) return;
+        o.ex.forEach((z) => {
+          if (z.id === e.id && z.sets.length) {
+            n++;
+            pk = Math.max(pk, mx(z.sets));
+            pe = Math.max(pe, me(z.sets, o.ts));
+          }
+        });
+      });
+      if (!n) return;
+      const k = mx(e.sets), m = me(e.sets, w.ts);
+      if (pk > 0 && k > pk + 0.01) out.push([exName2(e.id), "Charge record : " + (lest ? "+" : "") + fk(k) + " kg, avant " + fk(pk) + " kg"]);
+      else if (pe > 0 && m > pe + 0.1) out.push([exName2(e.id), "Meilleur max estim\xE9 : " + f1(m) + " kg, avant " + f1(pe) + " kg"]);
+    });
+    return out;
+  }, bilan2 = function(w, nt) {
+    const n = w.ex.reduce((a, e) => a + e.sets.length, 0), v = w.ex.reduce((a, e) => a + e.sets.reduce((b, x) => b + (+x.kg || 0) * (+x.reps || 0), 0), 0), rc = records2(w), lp = w.ex.filter((e) => e.res);
+    const nd = P && P.days ? project2(14).find((x) => x.k === "ses") : null, ni = SESS.length ? nd ? nd.i : nextIdx2() : -1;
+    sheet2('<h2>S\xE9ance enregistr\xE9e</h2><p class="sub">' + esc(w.name) + (nt ? ". Tour termin\xE9, un nouveau commence." : "") + '</p><div class="stats"><div><small>Dur\xE9e</small><b>' + dur((w.end - w.ts) / 1e3) + "</b></div><div><small>S\xE9ries</small><b>" + n + "</b></div><div><small>Total soulev\xE9</small><b>" + Math.round(v).toLocaleString("fr-FR") + " kg</b></div><div><small>Records</small><b>" + rc.length + "</b></div></div>" + (rc.length ? '<p class="pkg">Records battus</p>' + rc.map((r) => '<div class="wu"><b>' + esc(r[0]) + "</b><small>" + esc(r[1]) + "</small></div>").join("") : "") + (lp.length ? '<p class="pkg">Mouvements principaux</p>' + lp.map((e) => '<div class="pk"><span><b>' + esc(e.name) + "</b><small>" + fk(e.lp.kg) + " kg, " + e.lp.sets + " \xD7 " + e.lp.reps + "</small></span>" + resChip2(e) + "</div>").join("") : "") + (ni >= 0 ? '<p class="sub" style="margin-top:14px">Prochaine s\xE9ance : ' + esc(SESS[ni].name) + (nd ? ", " + whenTxt(nd.t) : "") + ".</p>" : "") + '<button class="btn" data-act="close">Fermer</button>');
+  }, vCal2 = function() {
+    const n = /* @__PURE__ */ new Date(), f = new Date(n.getFullYear(), n.getMonth() + CAL, 1), y = f.getFullYear(), m = f.getMonth(), nb = new Date(y, m + 1, 0).getDate(), pad = (f.getDay() + 6) % 7, td = isoDay(Date.now());
+    let c = "", k = 0;
+    for (let i = 0; i < pad; i++) c += "<span></span>";
+    for (let d = 1; d <= nb; d++) {
+      const iso = y + "-" + two(m + 1) + "-" + two(d), ws = W.filter((w) => isoDay(w.ts) === iso);
+      k += ws.length;
+      c += ws.length ? '<button class="cd on' + (iso === td ? " now" : "") + '" data-act="hist1" data-id="' + esc(ws[ws.length - 1].id) + '" aria-label="' + d + " : " + esc(shortOf(ws[0].sid, ws[0])) + '">' + d + "</button>" : '<span class="cd' + (iso === td ? " now" : "") + '">' + d + "</span>";
+    }
+    const mn = f.toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
+    return '<section class="card cal" style="border-top:0;padding-top:0"><div class="calh"><button class="icon" data-act="calp" aria-label="Mois pr\xE9c\xE9dent">' + ICON.back + "</button><b>" + esc(mn.charAt(0).toUpperCase() + mn.slice(1)) + '</b><button class="icon fl" data-act="caln" aria-label="Mois suivant"' + (CAL >= 0 ? " disabled" : "") + ">" + ICON.back + '</button></div><div class="cg">' + DAYN.map((x) => "<small>" + x.charAt(0) + "</small>").join("") + c + '</div><p class="sub">' + k + " s\xE9ance" + (k > 1 ? "s" : "") + " ce mois-ci.</p></section>";
   }, exCard2 = function(ei) {
     const d = S.draft, de = d.ex[ei], ex = exOf2(d.sid, de), last = d.ex.length - 1;
     const mk = "E:" + ex.id, img = MED[mk] || exDefImg(ex.id), ctl = '<button class="mv" data-act="media" data-k="' + mk + '" aria-label="Photo ou vid\xE9o de ' + esc(ex.name) + '">' + ICON.cam + '</button><button class="mv" data-act="up" data-e="' + ei + '" aria-label="Monter l\u2019exercice"' + (ei === 0 ? " disabled" : "") + ">" + ICON.up + '</button><button class="mv" data-act="down" data-e="' + ei + '" aria-label="Descendre l\u2019exercice"' + (ei === last ? " disabled" : "") + ">" + ICON.down + "</button>";
@@ -1218,13 +1698,14 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
     } else if (de.alt) {
       const l = lastAny2(de.id), f = de.fmt, n = d.deload ? Math.max(1, f[0] - 1) : f[0], sp = !!de.for && d.ex.some((x) => x !== de && x.cut && (x.alt ? x.for : x.id) === de.for);
       prev = l ? l.e.sets : [];
-      body += (de.cut ? cutTxt2(d, de) : '<p class="alt"><span>' + (de.for ? (sp ? "Suite de " : "\xC0 la place de ") + esc(slotName(d.sid, de.for)) + ", cette s\xE9ance seulement" : "Ajout\xE9 pour cette s\xE9ance seulement") + '</span><button class="lk" data-act="swapback" data-e="' + ei + '">' + (sp || !de.for ? "Retirer" : "Remettre") + "</button></p>") + '<p class="alt"><b>' + n + " \xD7 " + rr(f[1], f[2]) + (ex.lest ? ", lest" : "") + '</b><button class="lk" data-act="fmt" data-e="' + ei + '">Changer le format</button></p>' + (l ? '<p class="att">Derni\xE8re fois, ' + esc(dshort(l.w.ts)) + " en " + esc(SHORT[l.w.sid] || l.w.sid) + " : " + esc(perfTxt2(l.e.sets, ex.lest)) + ".</p>" + (d.deload ? "" : '<p class="hint">' + (atTop(prev, f[0], f[2]) ? "Toutes tes reps en haut de la fourchette : monte la charge" : "M\xEAme charge, vise une rep de plus") + "</p>") : '<p class="att">Premi\xE8re fois : ce que tu notes servira de rep\xE8re la prochaine fois.</p>');
+      body += (de.cut ? cutTxt2(d, de) : '<p class="alt"><span>' + (de.for ? (sp ? "Suite de " : "\xC0 la place de ") + esc(slotName(d.sid, de.for)) + ", cette s\xE9ance seulement" : "Ajout\xE9 pour cette s\xE9ance seulement") + '</span><button class="lk" data-act="swapback" data-e="' + ei + '">' + (sp || !de.for ? "Retirer" : "Remettre") + "</button></p>") + '<p class="alt"><b>' + n + " \xD7 " + rr(f[1], f[2]) + (ex.lest ? ", lest" : "") + '</b><button class="lk" data-act="fmt" data-e="' + ei + '">Changer le format</button></p>' + (l ? '<p class="att">Derni\xE8re fois, ' + esc(dshort(l.w.ts)) + " en " + esc(shortOf(l.w.sid, l.w)) + " : " + esc(perfTxt2(l.e.sets, ex.lest)) + ".</p>" + (d.deload ? "" : '<p class="hint">' + (atTop(prev, f[0], f[2]) ? "Toutes tes reps en haut de la fourchette : monte la charge" : "M\xEAme charge, vise une rep de plus") + "</p>") : '<p class="att">Premi\xE8re fois : ce que tu notes servira de rep\xE8re la prochaine fois.</p>');
     } else {
       const t = accTarget2(d.sid, ex);
       prev = t.prev || [];
       if (de.cut) body += cutTxt2(d, de);
       body += '<p class="tgt">' + esc(t.label) + "</p>" + (ex.note ? '<p class="nt">' + esc(ex.note) + "</p>" : "") + (t.hint ? '<p class="hint">' + esc(t.hint) + "</p>" : "");
     }
+    if (de.lp || BARB.indexOf(de.id) >= 0) body += '<p class="alt"><span></span><button class="lk" data-act="tools" data-e="' + ei + '">\xC9chauffement' + (BARB.indexOf(de.id) >= 0 ? " et disques" : "") + "</button></p>";
     const ph = de.rp[0] === de.rp[1] ? String(de.rp[0]) : de.rp[0] + "\u2013" + de.rp[1];
     const rows = de.sets.map((st, k) => {
       const p = prev[k];
@@ -1235,8 +1716,8 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
     const i = d.ex.indexOf(de), nx = d.ex[i + 1], n = de.sets.length, og = de.alt ? de.for : de.id;
     return '<p class="att">Arr\xEAt\xE9 apr\xE8s ' + n + " s\xE9rie" + (n > 1 ? "s" : "") + (nx && nx.alt && nx.for === og ? ", remplac\xE9 par " + esc(exName2(nx.id)) : "") + "." + (de.lp ? " \xC7a ne compte pas comme un \xE9chec." : "") + "</p>";
   }, vWork2 = function() {
-    const d = S.draft, s = sess(d.sid);
-    return '<div><header class="wh"><button class="icon" data-act="home" aria-label="Retour \xE0 l\u2019accueil">' + ICON.back + '</button><div class="wt"><h1>' + esc(s.name) + "</h1><p>" + (d.deload ? "Deload, " : "") + '<span id="elap">' + dur((Date.now() - d.start) / 1e3) + '</span></p></div><button class="btn sm" data-act="fin" style="margin:0">Terminer</button></header><main class="pg">' + d.ex.map((_, i) => exCard2(i)).join("") + '<p class="sub foot">Les fl\xE8ches changent l\u2019ordre des exercices, il est gard\xE9 pour la suite. \xAB Remplacer \xBB ne vaut que pour cette s\xE9ance.</p><button class="ghost wide-b" data-act="addex">Ajouter un exercice</button><button class="btn" data-act="fin">Terminer la s\xE9ance</button></main><div id="rest" class="rest" hidden><div class="bar"><i></i></div><span class="rt"></span><button data-act="rminus">\u221215 s</button><button data-act="rplus">+15 s</button><button data-act="rskip">Passer</button></div></div>';
+    const d = S.draft, s = sess2(d.sid);
+    return '<div><header class="wh"><button class="icon" data-act="home" aria-label="Retour \xE0 l\u2019accueil">' + ICON.back + '</button><div class="wt"><h1>' + esc(s.name) + "</h1><p>" + (d.deload ? "Deload, " : "") + '<span id="elap">' + dur((Date.now() - d.start) / 1e3) + '</span></p></div><button class="btn sm" data-act="fin" style="margin:0">Terminer</button></header><main class="pg">' + d.ex.map((_, i) => exCard2(i)).join("") + '<p class="sub foot">Les fl\xE8ches changent l\u2019ordre des exercices dans ton programme. \xAB Remplacer \xBB ne vaut que pour cette s\xE9ance.</p><button class="ghost wide-b" data-act="addex">Ajouter un exercice</button><textarea id="wnote" maxlength="600" placeholder="Note de la s\xE9ance : sommeil, douleur, sensations">' + esc(d.note || "") + '</textarea><button class="btn" data-act="fin">Terminer la s\xE9ance</button></main><div id="rest" class="rest" hidden><div class="bar"><i></i></div><span class="rt"></span><button data-act="rminus">\u221215 s</button><button data-act="rplus">+15 s</button><button data-act="rskip">Passer</button></div></div>';
   }, bwAt2 = function(t) {
     const b = bodySorted();
     let v = b.length ? b[0].kg : 0;
@@ -1303,11 +1784,17 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
       if (e.id === id && e.sets.length) rows.push({ w, e });
     }));
     const l = libDef(id) || {}, pts = seriesFor2("x:" + id), best = pts.reduce((a, p) => Math.max(a, p.v), 0), rp = xReps2(id);
-    sheet2("<h2>" + esc(exName2(id)) + '</h2><p class="sub">' + rows.length + " s\xE9ance" + (rows.length > 1 ? "s" : "") + (best ? rp ? ". Meilleure s\xE9rie : " + best + " reps" : ". Meilleur max estim\xE9 : " + f1(best) + " kg" : "") + '.</p><div class="fig"><svg data-c="x:' + esc(id) + '" role="img" aria-label="Courbe ' + esc(exName2(id)) + '"></svg></div>' + (rows.length ? rows.slice(-8).reverse().map((r) => '<div class="hx"><div><b>' + esc(dlong(r.w.ts)) + "</b><small>" + esc(SHORT[r.w.sid] || r.w.sid) + (r.e.alt && r.e.for ? ", \xE0 la place de " + esc(slotName(r.w.sid, r.e.for)) : "") + "</small><span>" + esc(perfTxt2(r.e.sets, l.lest)) + "</span></div></div>").join("") : '<p class="sub">Pas encore fait.</p>') + '<button class="ghost wide-b" data-act="close">Fermer</button>');
+    sheet2("<h2>" + esc(exName2(id)) + '</h2><p class="sub">' + rows.length + " s\xE9ance" + (rows.length > 1 ? "s" : "") + (best ? rp ? ". Meilleure s\xE9rie : " + best + " reps" : ". Meilleur max estim\xE9 : " + f1(best) + " kg" : "") + "." + topTxt2(rows, l.lest) + '</p><div class="fig"><svg data-c="x:' + esc(id) + '" role="img" aria-label="Courbe ' + esc(exName2(id)) + '"></svg></div>' + (rows.length ? rows.slice(-8).reverse().map((r) => '<div class="hx"><div><b>' + esc(dlong(r.w.ts)) + "</b><small>" + esc(shortOf(r.w.sid, r.w)) + (r.e.alt && r.e.for ? ", \xE0 la place de " + esc(slotName(r.w.sid, r.e.for)) : "") + "</small><span>" + esc(perfTxt2(r.e.sets, l.lest)) + "</span></div></div>").join("") : '<p class="sub">Pas encore fait.</p>') + '<button class="ghost wide-b" data-act="pin" data-id="' + esc(id) + '">' + (S.track.indexOf(id) >= 0 ? "Ne plus suivre sa courbe" : "Suivre sa courbe dans Progr\xE8s") + '</button><button class="ghost wide-b" data-act="close">Fermer</button>');
     const sv = document.querySelector("#sheet svg[data-c]");
     if (sv) setTimeout(() => drawChart2(sv), 0);
+  }, topTxt2 = function(rows, lest) {
+    let b = null;
+    rows.forEach((r) => r.e.sets.forEach((x) => {
+      if (+x.kg > 0 && (!b || +x.kg > +b.x.kg || +x.kg === +b.x.kg && +x.reps > +b.x.reps)) b = { x, t: r.w.ts };
+    }));
+    return b ? " Plus lourd : " + (lest ? "+" : "") + fk(b.x.kg) + " kg \xD7 " + b.x.reps + ", le " + esc(dshort(b.t)) + "." : "";
   }, refFor2 = function(k) {
-    if (k === "body") return [+S.goal, "objectif " + fk(S.goal)];
+    if (k === "body" && +S.goal > 0) return [+S.goal, "objectif " + fk(S.goal)];
     return null;
   }, drawChart2 = function(el) {
     const k = el.getAttribute("data-c"), pts = seriesFor2(k), Wd = el.clientWidth || el.parentNode.clientWidth, H = el.clientHeight || 180;
@@ -1373,34 +1860,36 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
     }
     return out;
   }, vProg2 = function() {
-    const bs = bodyStats2(), goal = +S.goal;
+    const bs = bodyStats2(), goal = +S.goal || 0, down = !!bs && goal > 0 && goal < bs.last.kg - 0.2;
     let bodyTxt = "", status = "";
-    if (bs) {
+    if (bs && !goal) bodyTxt = '<div class="stats"><div><small>Actuel</small><b>' + f1(bs.last.kg) + " kg</b></div><div><small>Depuis le " + esc(dshort(bs.first.t)) + "</small><b>" + sg(bs.delta) + " kg</b></div></div>";
+    else if (bs) {
       const toGo = goal - bs.last.kg;
       if (bs.rate !== null) {
         const mo2 = bs.rate * 30.4 / 7;
-        status = toGo > 0 ? mo2 > 1.5 ? '<span style="color:var(--amber)">Plus rapide que conseill\xE9.</span>' : mo2 < 0.4 ? '<span style="color:var(--amber)">Plus lent que conseill\xE9.</span>' : '<span style="color:var(--green)">Dans la zone conseill\xE9e.</span>' : "";
-        bodyTxt = '<div class="stats"><div><small>Actuel</small><b>' + f1(bs.last.kg) + " kg</b></div><div><small>Depuis le " + esc(dshort(bs.first.t)) + "</small><b>" + sg(bs.delta) + " kg</b></div><div><small>Rythme (5 sem.)</small><b>" + sg(mo2) + " kg/mois</b></div><div><small>Objectif " + fk(goal) + " kg</small><b>" + (toGo <= 0 ? "Atteint" : bs.rate > 0.02 ? "\u2248 " + Math.ceil(toGo / bs.rate) + " sem." : "\u2013") + "</b></div></div>";
+        status = down ? bs.rate < -bs.last.kg * 0.01 ? '<span style="color:var(--amber)">Plus rapide que conseill\xE9.</span>' : "" : toGo > 0 ? mo2 > 1.5 ? '<span style="color:var(--amber)">Plus rapide que conseill\xE9.</span>' : mo2 < 0.4 ? '<span style="color:var(--amber)">Plus lent que conseill\xE9.</span>' : '<span style="color:var(--green)">Dans la zone conseill\xE9e.</span>' : "";
+        bodyTxt = '<div class="stats"><div><small>Actuel</small><b>' + f1(bs.last.kg) + " kg</b></div><div><small>Depuis le " + esc(dshort(bs.first.t)) + "</small><b>" + sg(bs.delta) + " kg</b></div><div><small>Rythme (5 sem.)</small><b>" + sg(mo2) + " kg/mois</b></div><div><small>Objectif " + fk(goal) + " kg</small><b>" + (Math.abs(toGo) <= 0.2 ? "Atteint" : toGo / bs.rate > 0 && Math.abs(bs.rate) > 0.02 ? "\u2248 " + Math.ceil(toGo / bs.rate) + " sem." : "\u2013") + "</b></div></div>";
       } else bodyTxt = '<div class="stats"><div><small>Actuel</small><b>' + f1(bs.last.kg) + " kg</b></div><div><small>Reste</small><b>" + sg(toGo) + " kg</b></div></div>";
     }
     const blist = bodySorted().slice(-5).reverse().map((x) => '<div class="wl"><span>' + esc(dlong(x.t)) + "</span><span><b>" + f1(x.kg) + ' kg</b><button class="x" data-act="bwdel" data-t="' + esc(x.t) + '" aria-label="Supprimer la pes\xE9e">\u2715</button></span></div>').join("");
-    const body = '<section class="card"><div class="ph"><h2>Poids de corps</h2><span class="bigv">' + (bs ? f1(bs.last.kg) : "\u2013") + '<small> kg</small></span></div><p class="sub">Prise de masse conseill\xE9e : +0,5 \xE0 1 kg par mois. ' + status + "</p>" + bodyTxt + '<div class="fig"><svg data-c="body" role="img" aria-label="Courbe du poids de corps"></svg></div><div class="inl"><input id="bw-kg" inputmode="decimal" placeholder="Poids (kg)" aria-label="Poids"><input id="bw-date" type="date" value="' + isoDay(Date.now()) + '" aria-label="Date"><button class="btn sm" data-act="bwadd">Ajouter</button></div><label class="row" style="margin-top:12px"><span>Objectif</span><span class="in"><input id="bw-goal" data-goal="1" inputmode="decimal" value="' + fk(goal) + '"> kg</span></label>' + blist + "</section>";
+    const body = '<section class="card"><div class="ph"><h2>Poids de corps</h2><span class="bigv">' + (bs ? f1(bs.last.kg) : "\u2013") + '<small> kg</small></span></div><p class="sub">' + (goal ? down ? "Perte conseill\xE9e : 0,5 \xE0 1 % de ton poids par semaine au maximum. " : "Prise de masse conseill\xE9e : +0,5 \xE0 1 kg par mois. " : "Note ton objectif pour suivre ton rythme. ") + status + "</p>" + bodyTxt + '<div class="fig"><svg data-c="body" role="img" aria-label="Courbe du poids de corps"></svg></div><div class="inl"><input id="bw-kg" inputmode="decimal" placeholder="Poids (kg)" aria-label="Poids"><input id="bw-date" type="date" value="' + isoDay(Date.now()) + '" aria-label="Date"><button class="btn sm" data-act="bwadd">Ajouter</button></div><label class="row" style="margin-top:12px"><span>Objectif</span><span class="in"><input id="bw-goal" data-goal="1" inputmode="decimal" value="' + (goal ? fk(goal) : "") + '" placeholder="\u2013"> kg</span></label>' + blist + "</section>";
     const tot = seriesFor2("total"), lastTot = tot.length ? tot[tot.length - 1].v : 0;
     let h = '<header class="top"><div><p class="meta">Max estim\xE9 \xE0 chaque s\xE9ance</p><h1>Progr\xE8s</h1></div></header>';
-    h += chartCard2("total", "Total SBD", lastTot ? f1(lastTot) + "<small> kg</small>" : "\u2013", "Somme de tes meilleurs maxes estim\xE9s au squat, bench et deadlift.");
-    ["squat", "bench", "deadlift"].forEach((l) => {
-      const pts = seriesFor2(l), best = pts.reduce((a, p) => Math.max(a, p.v), 0);
-      h += chartCard2(l, LIFT[l], best ? f1(best) + "<small> kg</small>" : "\u2013", best ? "Meilleur max estim\xE9" : "Pas encore de s\xE9ance");
+    const has = (l) => SESS.some((x) => x.ex.some((e) => e.id === l)) || W.some((w) => w.ex.some((e) => e.id === l)), sbd = ["squat", "bench", "deadlift"];
+    if (sbd.every(has)) h += chartCard2("total", "Total SBD", lastTot ? f1(lastTot) + "<small> kg</small>" : "\u2013", "Somme de tes meilleurs maxes estim\xE9s au squat, bench et deadlift.");
+    const shown = sbd.filter(has);
+    lpList().forEach((x) => {
+      if (shown.indexOf(x[1]) < 0 && x[1] !== "squatp") shown.push(x[1]);
+    });
+    shown.forEach((l) => {
+      const k = LIFT[l] ? l : "x:" + l, pts = seriesFor2(k), best = pts.reduce((a, p) => Math.max(a, p.v), 0);
+      h += chartCard2(k, LIFT[l] || esc(exName2(l)), best ? f1(best) + "<small> kg</small>" : "\u2013", best ? "Meilleur max estim\xE9" : "Pas encore de s\xE9ance");
     });
     h += body;
-    [["pullup", "Tractions lest\xE9es"], ["dips", "Dips lest\xE9s"]].forEach(([k, n]) => {
-      const pts = seriesFor2(k), best = pts.reduce((a, p) => Math.max(a, p.v), 0);
-      h += chartCard2(k, n, best ? f1(best) + "<small> kg</small>" : "\u2013", "1RM estim\xE9, poids de corps + lest.");
+    S.track.filter((id) => shown.indexOf(id) < 0).forEach((id) => {
+      const l = lastAny2(id), k = "x:" + id, pts = seriesFor2(k), rp = xReps2(id), lest = !!(libDef(id) || {}).lest, best = pts.reduce((a, p) => Math.max(a, p.v), 0);
+      h += chartCard2(k, esc(exName2(id)), best ? rp ? best + "<small> reps</small>" : f1(best) + "<small> kg</small>" : "\u2013", l ? (rp ? "Meilleure s\xE9rie. Note tes charges pour suivre ton max estim\xE9." : lest ? "Max estim\xE9, poids de corps + lest." : "Max estim\xE9, sur la charge not\xE9e.") + " Derni\xE8re fois : " + esc(perfTxt2(l.e.sets, lest)) + "." : "Pas encore de s\xE9ance");
     });
-    {
-      const l = lastAny2("bss"), pts = seriesFor2("x:bss"), ld = pts.length && !xReps2("bss"), best = ld ? pts.reduce((a, p) => Math.max(a, p.v), 0) : 0;
-      h += chartCard2("x:bss", "Split squat bulgare", best ? f1(best) + "<small> kg</small>" : "\u2013", best ? "Max estim\xE9 par jambe, sur la charge not\xE9e. Derni\xE8re fois : " + esc(perfTxt2(l.e.sets)) + "." : l ? "Note tes charges \xE0 la prochaine s\xE9ance pour lancer la courbe. Pour l\u2019instant, elle suit tes reps." : "Pas encore de s\xE9ance");
-    }
     const xl = xList2();
     if (xl.length) h += '<section class="card"><h2>Tous tes exercices</h2><p class="sub">Alternatives comprises. Touche un exercice pour voir sa courbe et ses derni\xE8res s\xE9ances.</p>' + xl.map((o) => '<button class="lr" data-act="xs" data-id="' + esc(o.id) + '"><span class="nm"><b>' + esc(exName2(o.id)) + "</b><small>" + esc(dshort(o.t)) + " : " + esc(perfTxt2(o.e.sets, (libDef(o.id) || {}).lest)) + '</small></span><span class="ld cnt">' + o.n + " fois</span></button>").join("") + "</section>";
     const wk = weeks2(), mxn = Math.max.apply(null, [5].concat(wk.map((x) => x.n)));
@@ -1411,28 +1900,30 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
     if (!e.res) return "";
     return e.res === "ok" ? '<span class="st ok">R\xE9ussi</span>' : e.res === "fail" ? '<span class="st fail">\xC9chec</span>' : e.res === "lite" ? '<span class="st lite">' + (e.cut ? "Interrompu" : "All\xE9g\xE9e") + "</span>" : '<span class="st deload">Deload</span>';
   }, vHist2 = function() {
-    if (!W.length) return '<header class="top"><div><h1>Historique</h1></div></header><div class="empty"><p>Aucune s\xE9ance pour l\u2019instant.</p></div>';
-    return '<header class="top"><div><p class="meta">' + W.length + " s\xE9ance" + (W.length > 1 ? "s" : "") + "</p><h1>Historique</h1></div></header>" + W.slice().reverse().map((w) => {
-      const s = sess(w.sid), n = w.ex.reduce((a, e) => a + e.sets.length, 0), open = openW === w.id;
+    if (!W.length) return '<header class="top"><div><h1>Historique</h1></div></header>' + vCal2() + '<div class="empty"><p>Tes s\xE9ances termin\xE9es appara\xEEtront ici.</p></div>';
+    return '<header class="top"><div><p class="meta">' + W.length + " s\xE9ance" + (W.length > 1 ? "s" : "") + "</p><h1>Historique</h1></div></header>" + vCal2() + W.slice().reverse().map((w) => {
+      const s = sess2(w.sid), n = w.ex.reduce((a, e) => a + e.sets.length, 0), open = openW === w.id;
       const lps = w.ex.filter((e) => !e.alt && (e.lp || (exDef(w.sid, e.id) || {}).lp)).map((e) => {
         const d = exDef(w.sid, e.id);
         if (!e.res && d && d.lp) e = { ...e, res: exResult2(e, d, w.sid) };
         return esc(d ? d.name : e.name) + " " + resChip2(e);
       }).join(" ");
-      return '<article class="card hw"><button class="hwh" data-act="w" data-id="' + esc(w.id) + '"><span><b>' + esc(s ? s.name : w.sid) + "</b><small>" + esc(dlong(w.ts)) + (w.deload ? " \xB7 deload" : "") + '</small></span><span class="hm">' + n + " s\xE9ries<small>" + dur((w.end - w.ts) / 1e3) + "</small></span></button>" + (open ? '<div class="hwb">' + (lps ? '<p class="sub" style="margin:0 0 8px">' + lps + "</p>" : "") + w.ex.map((e, k) => '<div class="hx"><div><b>' + esc(e.name) + "</b>" + (e.alt ? "<small>" + (e.for ? "\xE0 la place de " + esc(slotName(w.sid, e.for)) : "en plus") + "</small>" : "") + (e.lp ? '<small style="color:var(--mute)">objectif ' + fk(e.lp.kg) + " kg \xB7 " + e.lp.sets + "\xD7" + e.lp.reps + "</small>" : "") + "<span>" + e.sets.map((x) => esc(fk(x.kg)) + " \xD7 " + esc(x.reps) + (x.rpe ? " @" + esc(fk(x.rpe)) : "")).join(" \xB7 ") + '</span></div><button class="lk" data-act="hedit" data-id="' + esc(w.id) + '" data-e="' + k + '" aria-label="Modifier ' + esc(e.name) + '">Modifier</button></div>').join("") + '<button class="ghost wide-b" data-act="haddex" data-id="' + esc(w.id) + '">Ajouter un exercice</button><button class="danger wide-b" data-act="wdel" data-id="' + esc(w.id) + '">Supprimer la s\xE9ance</button></div>' : "") + "</article>";
+      return '<article class="card hw" id="h-' + esc(w.id) + '"><button class="hwh" data-act="w" data-id="' + esc(w.id) + '"><span><b>' + esc(w.name || (s ? s.name : "Ancienne s\xE9ance")) + "</b><small>" + esc(dlong(w.ts)) + (w.deload ? " \xB7 deload" : "") + '</small></span><span class="hm">' + n + " s\xE9ries<small>" + dur((w.end - w.ts) / 1e3) + "</small></span></button>" + (open ? '<div class="hwb">' + (w.note ? '<p class="hn">' + esc(w.note) + "</p>" : "") + (lps ? '<p class="sub" style="margin:0 0 8px">' + lps + "</p>" : "") + w.ex.map((e, k) => '<div class="hx"><div><b>' + esc(e.name) + "</b>" + (e.alt ? "<small>" + (e.for ? "\xE0 la place de " + esc(slotName(w.sid, e.for)) : "en plus") + "</small>" : "") + (e.lp ? '<small style="color:var(--mute)">objectif ' + fk(e.lp.kg) + " kg \xB7 " + e.lp.sets + "\xD7" + e.lp.reps + "</small>" : "") + "<span>" + e.sets.map((x) => esc(fk(x.kg)) + " \xD7 " + esc(x.reps) + (x.rpe ? " @" + esc(fk(x.rpe)) : "")).join(" \xB7 ") + '</span></div><button class="lk" data-act="hedit" data-id="' + esc(w.id) + '" data-e="' + k + '" aria-label="Modifier ' + esc(e.name) + '">Modifier</button></div>').join("") + '<button class="ghost wide-b" data-act="haddex" data-id="' + esc(w.id) + '">Ajouter un exercice</button><button class="danger wide-b" data-act="wdel" data-id="' + esc(w.id) + '">Supprimer la s\xE9ance</button></div>' : "") + "</article>";
     }).join("");
   }, vSet2 = function() {
-    const m = S.maxes;
-    return '<header class="top"><div><h1>R\xE9glages</h1></div></header><section class="card"><h2>Mouvements principaux</h2><p class="sub">Saut de charge apr\xE8s une r\xE9ussite, et correction de la charge si besoin (\xE7a remet le compteur d\u2019\xE9checs \xE0 z\xE9ro).</p>' + LPLIST.map(([sid, id, nm]) => {
+    const ll = lpList();
+    return '<header class="top"><div><h1>R\xE9glages</h1></div></header>' + (ll.length ? '<section class="card"><h2>Mouvements principaux</h2><p class="sub">Saut de charge apr\xE8s une r\xE9ussite, et correction de la charge si besoin (\xE7a remet le compteur d\u2019\xE9checs \xE0 z\xE9ro).</p>' + ll.map(([sid, id, nm]) => {
       const key = sid + "." + id, n = lpNext2(sid, exDef(sid, id));
+      nm = esc(nm);
       return '<div class="row"><span><b>' + nm + '</b><br><small style="color:var(--mute);white-space:nowrap">prochaine : ' + fk(n.kg) + ' kg</small></span><span class="in"><select data-inc="' + key + '" aria-label="Saut ' + nm + '" style="width:96px;margin-right:6px"><option value="2.5"' + (incOf(key) === 2.5 ? " selected" : "") + '>+2,5</option><option value="1.25"' + (incOf(key) === 1.25 ? " selected" : "") + '>+1,25</option><option value="5"' + (incOf(key) === 5 ? " selected" : "") + '>+5</option></select><button class="ghost" data-act="fixlp" data-k="' + key + '" data-n="' + nm + '">Corriger</button></span></div>';
-    }).join("") + '</section><section class="card"><h2>Mode deload</h2><label class="row" style="border:0"><span>S\xE9ances l\xE9g\xE8res : m\xEAmes charges, moiti\xE9 des s\xE9ries. N\u2019avance pas la progression.</span><input type="checkbox" id="deload"' + (S.deload ? " checked" : "") + '></label></section><section class="card"><h2>Calculer mon max</h2><label class="row"><span>Mouvement</span><select id="calc-lift">' + ["squat", "bench", "deadlift"].map((l) => '<option value="' + l + '">' + LIFT[l] + "</option>").join("") + '</select></label><label class="row"><span>Charge (kg)</span><input id="calc-kg" inputmode="decimal" placeholder="100"></label><label class="row"><span>Reps faites</span><input id="calc-reps" inputmode="numeric" placeholder="3"></label><label class="row"><span>Reps en r\xE9serve</span><input id="calc-rir" inputmode="numeric" placeholder="2"></label><div class="calc"><b id="calc-out">\u2013</b></div></section><section class="card"><h2>Photos et vid\xE9os de fond</h2><p class="sub">Ajoute-les avec l\u2019appareil photo sur l\u2019accueil (pour la s\xE9ance) ou sur un exercice pendant la s\xE9ance. Vid\xE9os : 60 secondes max, en boucle et sans le son. Elles restent sur ce t\xE9l\xE9phone, hors de la sauvegarde copi\xE9e.</p><label class="row" style="margin-top:10px"><span>Noir et blanc par d\xE9faut sur mes nouvelles photos</span><input type="checkbox" id="phfx"' + (S.phfx !== false ? " checked" : "") + '></label><label class="row"><span>Effet d\xE9cal\xE9 rouge et bleu par d\xE9faut</span><input type="checkbox" id="phed"' + (S.phed === true ? " checked" : "") + "></label>" + Object.keys(MED).map((k) => '<div class="phl"><i style="' + stillStyle2(k, "") + '"></i><span>' + esc(keyName2(k)) + (MED[k].type === "vid" ? "<small>Vid\xE9o</small>" : "") + '</span><button class="ghost" data-act="media" data-k="' + esc(k) + '">Recadrer</button></div>').join("") + '</section><section class="card"><h2>Ordre des exercices</h2><p class="sub">Tu le changes avec les fl\xE8ches pendant une s\xE9ance.</p><button class="ghost" data-act="resetorder" style="margin-top:10px">Revenir \xE0 l\u2019ordre d\u2019origine</button></section><section class="card"><h2>Sauvegarde</h2><p class="sub">Version texte rapide, sans les photos ni les vid\xE9os : copie-la dans une note.</p><button class="ghost wide-b" data-act="copy">Copier mes donn\xE9es</button>' + (navigator.share ? '<button class="ghost wide-b" data-act="share">Partager mes donn\xE9es</button>' : "") + '<textarea id="data" placeholder="Colle ici une sauvegarde pour l\u2019importer"></textarea><button class="ghost wide-b" data-act="import">Importer</button></section><section class="card"><h2>Sauvegarde compl\xE8te</h2><p class="sub">Un fichier avec tes s\xE9ances, tes r\xE9glages, tes photos et tes vid\xE9os de fond (et leur cadrage). Enregistre-le dans Fichiers, sur iCloud Drive : il survit m\xEAme si tu supprimes l\u2019app.</p><button class="btn" data-act="fullsave">Cr\xE9er le fichier de sauvegarde</button><button class="ghost wide-b" data-act="fullload">Restaurer depuis un fichier</button></section><section class="card"><button class="danger wide-b" data-act="reset" style="margin:0">Tout r\xE9initialiser</button></section>';
+    }).join("") + "</section>" : "") + '<section class="card"><h2>Barre et disques</h2><p class="sub">Sert \xE0 calculer les disques \xE0 mettre de chaque c\xF4t\xE9.</p><label class="row"><span>Poids de la barre</span><select id="barkg">' + [20, 15, 10].map((v) => '<option value="' + v + '"' + (S.bar === v ? " selected" : "") + ">" + v + " kg</option>").join("") + '</select></label><p class="sub">Disques de ta salle</p><div class="dch">' + [25, 20, 15, 10, 5, 2.5, 1.25, 0.5].map((v) => '<button class="' + (S.plates.indexOf(v) >= 0 ? "on" : "") + '" data-act="plate" data-v="' + v + '" aria-pressed="' + (S.plates.indexOf(v) >= 0 ? "true" : "false") + '">' + fk(v) + "</button>").join("") + '</div></section><section class="card"><h2>Mode deload</h2><label class="row" style="border:0"><span>S\xE9ances l\xE9g\xE8res : m\xEAmes charges, moiti\xE9 des s\xE9ries. N\u2019avance pas la progression.</span><input type="checkbox" id="deload"' + (S.deload ? " checked" : "") + '></label></section><section class="card"><h2>Calculer mon max</h2><label class="row"><span>Mouvement</span><select id="calc-lift">' + ["squat", "bench", "deadlift"].map((l) => '<option value="' + l + '">' + LIFT[l] + "</option>").join("") + '</select></label><label class="row"><span>Charge (kg)</span><input id="calc-kg" inputmode="decimal" placeholder="100"></label><label class="row"><span>Reps faites</span><input id="calc-reps" inputmode="numeric" placeholder="3"></label><label class="row"><span>Reps en r\xE9serve</span><input id="calc-rir" inputmode="numeric" placeholder="2"></label><div class="calc"><b id="calc-out">\u2013</b></div></section><section class="card"><h2>Photos et vid\xE9os de fond</h2><p class="sub">Ajoute-les avec l\u2019appareil photo sur l\u2019accueil (pour la s\xE9ance) ou sur un exercice pendant la s\xE9ance. Vid\xE9os : 60 secondes max, en boucle et sans le son. Elles restent sur ce t\xE9l\xE9phone, hors de la sauvegarde copi\xE9e.</p><label class="row" style="margin-top:10px"><span>Noir et blanc par d\xE9faut sur mes nouvelles photos</span><input type="checkbox" id="phfx"' + (S.phfx !== false ? " checked" : "") + '></label><label class="row"><span>Effet d\xE9cal\xE9 rouge et bleu par d\xE9faut</span><input type="checkbox" id="phed"' + (S.phed === true ? " checked" : "") + "></label>" + Object.keys(MED).map((k) => '<div class="phl"><i style="' + stillStyle2(k, "") + '"></i><span>' + esc(keyName2(k)) + (MED[k].type === "vid" ? "<small>Vid\xE9o</small>" : "") + '</span><button class="ghost" data-act="media" data-k="' + esc(k) + '">Recadrer</button></div>').join("") + '</section><section class="card"><h2>Sauvegarde</h2><p class="sub">Version texte rapide, sans les photos ni les vid\xE9os : copie-la dans une note.</p><button class="ghost wide-b" data-act="copy">Copier mes donn\xE9es</button>' + (navigator.share ? '<button class="ghost wide-b" data-act="share">Partager mes donn\xE9es</button>' : "") + '<textarea id="data" placeholder="Colle ici une sauvegarde pour l\u2019importer"></textarea><button class="ghost wide-b" data-act="import">Importer</button></section><section class="card"><h2>Sauvegarde compl\xE8te</h2><p class="sub">Un fichier avec tes s\xE9ances, tes r\xE9glages, tes photos et tes vid\xE9os de fond (et leur cadrage). Enregistre-le dans Fichiers, sur iCloud Drive : il survit m\xEAme si tu supprimes l\u2019app.</p><button class="btn" data-act="fullsave">Cr\xE9er le fichier de sauvegarde</button><button class="ghost wide-b" data-act="fullload">Restaurer depuis un fichier</button></section><section class="card"><button class="danger wide-b" data-act="reset" style="margin:0">Tout r\xE9initialiser</button></section>';
   }, nav2 = function() {
-    return '<nav class="nav">' + [["home", "Accueil"], ["plan", "Programme"], ["hist", "Historique"], ["prog", "Progr\xE8s"], ["set", "R\xE9glages"]].map(([k, l]) => '<button data-act="nav" data-v="' + k + '" class="' + (view === k ? "on" : "") + '">' + ICON[k] + "<span>" + l + "</span></button>").join("") + "</nav>";
+    return '<nav class="nav">' + [["home", "Accueil"], ["plan", "Programme"], ["hist", "Historique"], ["prog", "Progr\xE8s"], ["set", "R\xE9glages"]].map(([k, l]) => '<button data-act="nav" data-v="' + k + '" class="' + (view === k || k === "plan" && view === "edit" ? "on" : "") + '">' + ICON[k] + "<span>" + l + "</span></button>").join("") + "</nav>";
   }, render2 = function() {
     if (view === "work" && !S.draft) view = "home";
+    if (view === "edit" && !SESS.some((x) => x.id === ES)) view = "plan";
     const a = document.getElementById("app");
-    a.innerHTML = view === "work" ? vWork2() : '<main class="pg' + (view === "plan" ? " wide" : view === "home" ? " home" : "") + '">' + { home: vHome2, plan: vPlan2, hist: vHist2, prog: vProg2, set: vSet2 }[view]() + "</main>" + nav2();
+    a.innerHTML = view === "work" ? vWork2() : '<main class="pg' + (view === "plan" && P ? " wide" : view === "home" || view === "plan" ? " home" : "") + '">' + { home: vHome2, plan: vPlan2, edit: vEdit2, hist: vHist2, prog: vProg2, set: vSet2 }[view]() + "</main>" + nav2();
     if (view === "prog") observeCharts2();
     tickRest2();
     startVideos2();
@@ -1511,7 +2002,11 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
       const k = x.alt ? x.for : x.id;
       if (k && od.indexOf(k) < 0) od.push(k);
     });
-    S.order[d.sid] = od;
+    const px = sess2(d.sid).ex, kk = (e) => {
+      const q = od.indexOf(e.id);
+      return q < 0 ? 99 : q;
+    };
+    px.sort((a, b) => kk(a) - kk(b));
     touch2();
     render2();
     const el = document.getElementById("ex" + j);
@@ -1548,11 +2043,11 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
     } catch (e) {
     }
   };
-  var exName = exName2, keyName = keyName2, idbOpen = idbOpen2, idbReq = idbReq2, idbAll = idbAll2, lsAll = lsAll2, lsSet = lsSet2, mPut = mPut2, mDel = mDel2, dataToBlob = dataToBlob2, urlOf = urlOf2, addMed = addMed2, dropMed = dropMed2, cropCss = cropCss2, medHTML = medHTML2, stillStyle = stillStyle2, startVideos = startVideos2, readAs = readAs2, fixVid = fixVid2, canvasOut = canvasOut2, fxCanvas = fxCanvas2, loadImg = loadImg2, vidInfo = vidInfo2, pickFor = pickFor2, cropSheet = cropSheet2, cropMedia = cropMedia2, applyCrop = applyCrop2, bindCrop = bindCrop2, exOf = exOf2, perfTxt = perfTxt2, orderedEx = orderedEx2, sanitize = sanitize2, loadLocal = loadLocal2, saveLocal = saveLocal2, touch = touch2, exResult = exResult2, lpHist = lpHist2, lpNext = lpNext2, statusChip = statusChip2, triesText = triesText2, lpModes = lpModes2, baseIdx = baseIdx2, nextIdx = nextIdx2, markTour = markTour2, lastDone = lastDone2, lastW = lastW2, lastAcc = lastAcc2, lastAny = lastAny2, accTarget = accTarget2, lpTargetOf = lpTargetOf2, startSession = startSession2, progEntry = progEntry2, makeAlt = makeAlt2, pkCtx = pkCtx2, pickSheet = pickSheet2, pickRow = pickRow2, pickList = pickList2, pickGo = pickGo2, applySwap = applySwap2, swapBack = swapBack2, fmtSheet = fmtSheet2, fmtGo = fmtGo2, edSync = edSync2, edRows = edRows2, editSheet = editSheet2, editHist = editHist2, edApply = edApply2, lpRes = lpRes2, setMode = setMode2, finish = finish2, addWeight = addWeight2, vHome = vHome2, bssRow = bssRow2, tourActs = tourActs2, vPlan = vPlan2, exCard = exCard2, cutTxt = cutTxt2, vWork = vWork2, bwAt = bwAt2, seriesFor = seriesFor2, xReps = xReps2, xList = xList2, xSheet = xSheet2, refFor = refFor2, drawChart = drawChart2, observeCharts = observeCharts2, bodyStats = bodyStats2, chartCard = chartCard2, weeks = weeks2, vProg = vProg2, resChip = resChip2, vHist = vHist2, vSet = vSet2, nav = nav2, render = render2, sheet = sheet2, closeSheet = closeSheet2, toast = toast2, startRest = startRest2, tickRest = tickRest2, check = check2, move = move2, reCard = reCard2, calcOut = calcOut2, finSheet = finSheet2, exportTxt = exportTxt2, checkVersion = checkVersion2;
+  var useProg = useProg2, simg = simg2, exName = exName2, keyName = keyName2, idbOpen = idbOpen2, idbReq = idbReq2, idbAll = idbAll2, lsAll = lsAll2, lsSet = lsSet2, mPut = mPut2, mDel = mDel2, dataToBlob = dataToBlob2, urlOf = urlOf2, addMed = addMed2, dropMed = dropMed2, cropCss = cropCss2, medHTML = medHTML2, stillStyle = stillStyle2, startVideos = startVideos2, readAs = readAs2, fixVid = fixVid2, canvasOut = canvasOut2, fxCanvas = fxCanvas2, loadImg = loadImg2, vidInfo = vidInfo2, pickFor = pickFor2, cropSheet = cropSheet2, cropMedia = cropMedia2, applyCrop = applyCrop2, bindCrop = bindCrop2, sess = sess2, exOf = exOf2, perfTxt = perfTxt2, sanitize = sanitize2, loadLocal = loadLocal2, saveLocal = saveLocal2, touch = touch2, adopt = adopt2, exResult = exResult2, lpHist = lpHist2, lpNext = lpNext2, statusChip = statusChip2, triesText = triesText2, lpModes = lpModes2, lastIdx = lastIdx2, nextFrom = nextFrom2, nextIdx = nextIdx2, markTour = markTour2, dayVal = dayVal2, project = project2, lastDone = lastDone2, lastW = lastW2, lastAcc = lastAcc2, lastAny = lastAny2, accTarget = accTarget2, lpTargetOf = lpTargetOf2, startSession = startSession2, progEntry = progEntry2, makeAlt = makeAlt2, pkCtx = pkCtx2, pickSheet = pickSheet2, pickRow = pickRow2, pickList = pickList2, pickGo = pickGo2, applySwap = applySwap2, swapBack = swapBack2, fmtSheet = fmtSheet2, fmtGo = fmtGo2, edSync = edSync2, edRows = edRows2, editSheet = editSheet2, editHist = editHist2, edApply = edApply2, lpRes = lpRes2, setMode = setMode2, finish = finish2, addWeight = addWeight2, vHome = vHome2, trackRow = trackRow2, tourActs = tourActs2, weekStrip = weekStrip2, daySheet = daySheet2, vPlan = vPlan2, tplRows = tplRows2, vWelcome = vWelcome2, mkEx = mkEx2, sugKg = sugKg2, fromTpl = fromTpl2, tplSheet = tplSheet2, adoptProg = adoptProg2, activate = activate2, daysSheet = daysSheet2, progsSheet = progsSheet2, locked = locked2, vEdit = vEdit2, exoSheet = exoSheet2, exoSave = exoSave2, progCode = progCode2, readProg = readProg2, shareProg = shareProg2, hashProg = hashProg2, platesFor = platesFor2, plateTxt = plateTxt2, plateViz = plateViz2, toolSheet = toolSheet2, records = records2, bilan = bilan2, vCal = vCal2, exCard = exCard2, cutTxt = cutTxt2, vWork = vWork2, bwAt = bwAt2, seriesFor = seriesFor2, xReps = xReps2, xList = xList2, xSheet = xSheet2, topTxt = topTxt2, refFor = refFor2, drawChart = drawChart2, observeCharts = observeCharts2, bodyStats = bodyStats2, chartCard = chartCard2, weeks = weeks2, vProg = vProg2, resChip = resChip2, vHist = vHist2, vSet = vSet2, nav = nav2, render = render2, sheet = sheet2, closeSheet = closeSheet2, toast = toast2, startRest = startRest2, tickRest = tickRest2, check = check2, move = move2, reCard = reCard2, calcOut = calcOut2, finSheet = finSheet2, exportTxt = exportTxt2, checkVersion = checkVersion2;
   const LIFT = { squat: "Squat", bench: "Bench", deadlift: "Deadlift" };
   const MU = { pecs: "Pecs", dos: "Dos", quads: "Quadriceps", ischios: "Ischios", deltlat: "Delto\xEFdes lat\xE9raux", deltant: "Delto\xEFdes avant", deltpost: "Delto\xEFdes post.", triceps: "Triceps", biceps: "Biceps", mollets: "Mollets", add: "Adducteurs", abd: "Abducteurs", abdos: "Abdos" };
-  const SESS = [
-    { id: "LA", name: "Lower A", sub: "Squat lourd", ex: [
+  const STREET = [
+    { id: "LA", img: "squat", short: "Lower A", name: "Lower A", sub: "Squat lourd", ex: [
       { id: "squat", name: "Squat", lp: { sets: 3, reps: 3, start: 82.5 }, rest: 240, mu: ["quads"], note: "RPE 9 max : arr\xEAte la s\xE9rie plut\xF4t que de rater une rep" },
       { id: "rdl", name: "RDL barre", sets: 3, reps: [8, 10], rest: 150, mu: ["ischios"], note: "2\u20133 reps en r\xE9serve" },
       { id: "bss", name: "Split squat bulgare", sets: 3, reps: [8, 10], rest: 120, mu: ["quads"], note: "Par jambe" },
@@ -1562,7 +2057,7 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
       { id: "calf", name: "Mollets debout", sets: 3, reps: [12, 15], rest: 75, mu: ["mollets"], note: "En superset avec le rollout" },
       { id: "rollout", name: "Rollout \xE0 la barre", sets: 3, reps: [8, 12], rest: 60, mu: ["abdos"], note: "Fessiers serr\xE9s, bassin rentr\xE9, dos jamais creus\xE9" }
     ] },
-    { id: "UA", name: "Upper A", sub: "Bench lourd \xB7 tractions \xB7 dips", ex: [
+    { id: "UA", img: "bench", short: "Upper A", name: "Upper A", sub: "Bench lourd \xB7 tractions \xB7 dips", ex: [
       { id: "cablerow", name: "Rowing poulie", sets: 3, reps: [8, 12], rest: 120, mu: ["dos"] },
       { id: "bench", name: "Bench lourd", lp: { sets: 3, reps: 3, start: 87.5 }, rest: 240, mu: ["pecs"], note: "RPE 9 max sauf la derni\xE8re s\xE9rie" },
       { id: "pullup", name: "Tractions lest\xE9es (l\xE9ger)", sets: 3, reps: [8, 10], rest: 150, lest: 1, mu: ["dos"] },
@@ -1570,7 +2065,7 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
       { id: "pullover", name: "Pullover poulie", sets: 2, reps: [10, 15], rest: 90, mu: ["dos"] },
       { id: "smithinc", name: "D\xE9velopp\xE9 inclin\xE9 Smith machine", sets: 3, reps: [8, 10], rest: 120, mu: ["pecs"] }
     ] },
-    { id: "EB", name: "\xC9paules & Bras", sub: "Bench l\xE9ger \xB7 hypertrophie", ex: [
+    { id: "EB", img: "curl", short: "Bras", name: "\xC9paules & Bras", sub: "Bench l\xE9ger \xB7 hypertrophie", ex: [
       { id: "benchp", name: "Bench pause", sets: 3, reps: [3, 3], rest: 150, mu: ["pecs"], note: "L\xE9ger, RPE 6\u20137 : monte seulement si c\u2019est facile" },
       { id: "lat", name: "\xC9l\xE9vations lat\xE9rales machine", sets: 4, reps: [10, 15], rest: 75, mu: ["deltlat"], note: "Derni\xE8re s\xE9rie en d\xE9gressif" },
       { id: "rear", name: "Oiseau machine", sets: 3, reps: [15, 20], rest: 75, mu: ["deltpost"] },
@@ -1578,7 +2073,7 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
       { id: "skull", name: "Skullcrusher", sets: 3, reps: [8, 12], rest: 90, mu: ["triceps"], note: "Barre l\xE9g\xE8rement derri\xE8re la t\xEAte" },
       { id: "crunch", name: "Crunch machine", sets: 3, reps: [10, 15], rest: 60, mu: ["abdos"] }
     ] },
-    { id: "LB", name: "Lower B", sub: "Deadlift", ex: [
+    { id: "LB", img: "deadlift", short: "Lower B", name: "Lower B", sub: "Deadlift", ex: [
       { id: "deadlift", name: "Deadlift", lp: { sets: 3, reps: 5, start: 85 }, rest: 240, mu: [], note: "Arr\xEAt au sol \xE0 chaque rep \xB7 RPE 9 max" },
       { id: "squatp", name: "Squat pause", lp: { sets: 5, reps: 5, start: 67.5 }, rest: 180, mu: ["quads"], note: "Plus l\xE9ger : position et technique" },
       { id: "legext", name: "Leg extension", sets: 3, reps: [10, 15], rest: 75, mu: ["quads"] },
@@ -1586,7 +2081,7 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
       { id: "add", name: "Adducteurs machine", sets: 3, reps: [10, 15], rest: 75, mu: ["add"] },
       { id: "calf", name: "Mollets debout", sets: 3, reps: [12, 15], rest: 75, mu: ["mollets"] }
     ] },
-    { id: "UB", name: "Upper B", sub: "Bench volume \xB7 tractions lourdes \xB7 strict press", ex: [
+    { id: "UB", img: "pullup", short: "Upper B", name: "Upper B", sub: "Bench volume \xB7 tractions lourdes \xB7 strict press", ex: [
       { id: "cablerow", name: "Rowing poulie", sets: 3, reps: [8, 12], rest: 120, mu: ["dos"] },
       { id: "bench", name: "Bench 5\xD75", lp: { sets: 5, reps: 5, start: 80 }, rest: 180, mu: ["pecs"], note: "RPE 10 seulement sur la derni\xE8re s\xE9rie" },
       { id: "pullup", name: "Tractions lest\xE9es (lourd)", sets: 4, reps: [4, 6], rest: 180, lest: 1, mu: ["dos"] },
@@ -1595,7 +2090,20 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
       { id: "rope", name: "Extension triceps \xE0 la corde", sets: 3, reps: [10, 15], rest: 75, mu: ["triceps"] }
     ] }
   ];
-  const SHORT = { LA: "Lower A", UA: "Upper A", EB: "Bras", LB: "Lower B", UB: "Upper B" };
+  let SESS = [], P = null;
+  const nid = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  const shortOf = (sid, w) => {
+    const x = sess2(sid);
+    return x ? x.short || x.name : w && w.name || "Ancienne s\xE9ance";
+  };
+  const subOf = (x) => x.sub || (x.ex.length ? x.ex.slice(0, 3).map((e) => e.name).join(", ") : "Aucun exercice");
+  const lpList = () => {
+    const o = [];
+    SESS.forEach((x) => x.ex.forEach((e) => {
+      if (e.lp) o.push([x.id, e.id, e.name]);
+    }));
+    return o;
+  };
   const ICON = {
     home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>',
     plan: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 10v11M15 10v11"/></svg>',
@@ -1608,7 +2116,7 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
     cam: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
     chk: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>'
   };
-  const SIMG = { LA: "squat", UA: "bench", EB: "curl", LB: "deadlift", UB: "pullup" };
+  const GIMG = { quads: "squat", ischios: "deadlift", hanches: "squat", mollets: "squat", pecs: "bench", dos: "pullup", epaules: "curl", biceps: "curl", triceps: "curl", abdos: "squat" };
   const EIMG = { squat: "squat", squatp: "squat", bench: "bench", benchp: "bench", deadlift: "deadlift", pullup: "pullup", dips: "dips", strict: "press", dbcurl: "curl", frontsq: "squat", sumo: "deadlift", dlpause: "deadlift", chin: "pullup", barcurl: "curl", hammer: "curl" };
   const PKEY = "pbstreet-photos", LSM = "pbstreet-media-ls";
   let DB = null, MED = {}, pickKey = null, CR = null, vio = null;
@@ -1619,7 +2127,7 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
   const medSrc = (m) => m.type === "vid" ? m.src : imgSrc(m, m.bw, m.ed);
   const noGrain = (k) => !!MED[k] && !MED[k].ed;
   const medStill = (m) => m.type === "vid" ? m.poster || "" : medSrc(m);
-  const heroDef = (sid) => "img/hero_" + SIMG[sid] + ".jpg", thDef = (sid) => "img/th_" + SIMG[sid] + ".jpg", banDef = (sid) => "img/ban_" + SIMG[sid] + ".jpg";
+  const heroDef = (sid) => "img/hero_" + simg2(sid) + ".jpg", thDef = (sid) => "img/th_" + simg2(sid) + ".jpg", banDef = (sid) => "img/ban_" + simg2(sid) + ".jpg";
   const exDefImg = (id) => EIMG[id] ? "img/hero_" + EIMG[id] + ".jpg" : "";
   let BK = null, RS = null;
   const MAGIC = "PBSAVE1\n";
@@ -1669,10 +2177,9 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
   }
   async function restoreBackup(r) {
     const h = r.head;
-    S = Object.assign(def(), h.state);
     W = h.workouts.filter((w) => w && w.id && Array.isArray(w.ex));
     W.sort((x, y) => x.ts - y.ts);
-    sanitize2();
+    adopt2(h.state);
     touch2();
     let ok = 0, ko = 0;
     for (const m of h.media || []) {
@@ -1947,10 +2454,42 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
   });
   const libDef = (id) => typeof S !== "undefined" && S.custom && S.custom[id] || LIBM[id] || null;
   const LPIDS = ["squat", "squatp", "bench", "deadlift"];
-  const LPLIST = [["LA", "squat", "Squat"], ["UA", "bench", "Bench lourd"], ["UB", "bench", "Bench 5\xD75"], ["LB", "deadlift", "Deadlift"], ["LB", "squatp", "Squat pause"]];
-  const KEY = "pbstreet-v1", DAY = 864e5, VERSION = "2026-12-22-1";
+  const LNOTE = { bss: "Par jambe", lunge: "Par jambe", stepup: "Par jambe", dbrow: "Par bras", squat: "RPE 9 max : arr\xEAte la s\xE9rie plut\xF4t que de rater une rep", deadlift: "Arr\xEAt au sol \xE0 chaque rep" };
+  const MUID = { strict: ["deltant"], dbpress: ["deltant"], machshould: ["deltant"], lat: ["deltlat"], cablelat: ["deltlat"], rear: ["deltpost"], dbrear: ["deltpost"], facepull: ["deltpost"], add: ["add"], cableadd: ["add"], abd: ["abd"], cableabd: ["abd"], dips: ["pecs", "triceps"], cgbench: ["pecs", "triceps"] };
+  const muOf = (e) => {
+    if (Array.isArray(e.mu)) return e.mu;
+    if (MUID[e.id]) return MUID[e.id];
+    const g = (libDef(e.id) || {}).g;
+    return MU[g] ? [g] : [];
+  };
+  const BARB = ["squat", "squatp", "frontsq", "bench", "benchp", "incbar", "cgbench", "deadlift", "sumo", "dlpause", "rack", "rdl", "gm", "barrow", "strict", "barcurl", "skull"];
+  const PULLF = ["deadlift", "sumo", "dlpause", "rack"];
+  const TPL = [
+    { id: "fb3", name: "Full body", desc: "3 s\xE9ances, tout le corps \xE0 chaque fois. Pour d\xE9buter ou reprendre.", days: [1, 0, 1, 0, 1, 0, 0], ses: [
+      ["Full body A", [["squat", "lp", 3, 5], ["bench", "lp", 3, 5], ["cablerow", 3, 8, 12], ["lat", 3, 12, 20], ["rope", 2, 10, 15], ["crunch", 3, 10, 15]]],
+      ["Full body B", [["deadlift", "lp", 3, 5], ["dbpress", 3, 8, 12], ["latpull", 3, 8, 12], ["bss", 3, 8, 10], ["dbcurl", 3, 8, 12], ["calf", 3, 12, 15]]],
+      ["Full body C", [["legpress", 3, 8, 12], ["incdb", 3, 8, 12], ["machrow", 3, 8, 12], ["lyingcurl", 3, 10, 12], ["lat", 3, 12, 20], ["pushdown", 2, 10, 15]]]
+    ] },
+    { id: "ul4", name: "Haut / Bas", desc: "4 s\xE9ances, chaque muscle deux fois par semaine.", days: [1, 1, 0, 1, 1, 0, 0], ses: [
+      ["Haut A", [["bench", "lp", 4, 5], ["cablerow", 3, 8, 12], ["dbpress", 3, 8, 12], ["latpull", 3, 8, 12], ["dbcurl", 3, 8, 12], ["rope", 3, 10, 15]]],
+      ["Bas A", [["squat", "lp", 4, 5], ["rdl", 3, 8, 10], ["legext", 3, 10, 15], ["legcurl", 3, 10, 12], ["calf", 3, 12, 15]]],
+      ["Haut B", [["pullup", 3, 5, 8], ["incdb", 3, 8, 12], ["machrow", 3, 8, 12], ["lat", 4, 12, 20], ["rear", 3, 15, 20], ["hammer", 3, 8, 12], ["pushdown", 3, 10, 15]]],
+      ["Bas B", [["deadlift", "lp", 3, 5], ["legpress", 3, 8, 12], ["bss", 3, 8, 10], ["lyingcurl", 3, 10, 12], ["crunch", 3, 10, 15]]]
+    ] },
+    { id: "ppl", name: "Push Pull Legs", desc: "3 s\xE9ances, \xE0 faire une ou deux fois par semaine.", days: [1, 1, 1, 0, 1, 1, 1], ses: [
+      ["Push", [["bench", "lp", 4, 5], ["dbpress", 3, 8, 12], ["incdb", 3, 8, 12], ["lat", 4, 12, 20], ["rope", 3, 10, 15]]],
+      ["Pull", [["barrow", 3, 6, 10], ["latpull", 3, 8, 12], ["cablerow", 3, 8, 12], ["facepull", 3, 12, 20], ["dbcurl", 3, 8, 12], ["hammer", 2, 8, 12]]],
+      ["Legs", [["squat", "lp", 4, 5], ["rdl", 3, 8, 10], ["legpress", 3, 8, 12], ["lyingcurl", 3, 10, 12], ["calf", 4, 12, 15], ["crunch", 3, 10, 15]]]
+    ] },
+    { id: "force", name: "Force, les bases", desc: "2 s\xE9ances en alternance sur les gros mouvements.", days: [1, 0, 1, 0, 1, 0, 0], ses: [
+      ["Force A", [["squat", "lp", 5, 5], ["bench", "lp", 5, 5], ["barrow", 3, 6, 10], ["crunch", 3, 10, 15]]],
+      ["Force B", [["deadlift", "lp", 3, 5], ["strict", "lp", 5, 5], ["pullup", 3, 5, 8], ["legpress", 3, 8, 12]]]
+    ] },
+    { id: "street", name: "Powerbuilding Street", desc: "5 s\xE9ances, force au squat, bench et deadlift plus du volume. Pour quelqu\u2019un d\u2019entra\xEEn\xE9.", days: [1, 1, 0, 1, 1, 1, 0] }
+  ];
+  const KEY = "pbstreet-v1", DAY = 864e5, VERSION = "2026-12-22-2";
   let newVer = null;
-  const def = () => ({ v: 5, custom: {}, tour: { n: 1, marks: {} }, lpStart: {}, inc: {}, deload: false, phfx: true, phed: false, maxes: { squat: 100, bench: 97.5, deadlift: 122.5 }, start5: 80, draft: null, order: {}, body: [], goal: 80, updatedAt: 0 });
+  const def = () => ({ v: 6, programs: [], prog: null, track: [], over: {}, seen: [], bar: 20, plates: [20, 15, 10, 5, 2.5, 1.25], custom: {}, tour: { n: 1, marks: {} }, lpStart: {}, inc: {}, deload: false, phfx: true, phed: false, draft: null, body: [], goal: null, updatedAt: 0 });
   let S = def(), W = [], view = "home", openW = null, rest = null, restI = null, lastCalc = 0, sel = null;
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const fk = (x) => {
@@ -1972,9 +2511,8 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
     const rir = r ? Math.max(0, 10 - r) : 0;
     return kg * (1 + (reps + rir) / 30);
   };
-  const sess = (id) => SESS.find((s) => s.id === id);
   const exDef = (sid, id) => {
-    const s = sess(sid);
+    const s = sess2(sid);
     return s ? s.ex.find((e) => e.id === id) : null;
   };
   const slotName = (sid, id) => {
@@ -1998,6 +2536,19 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
   const bodySorted = () => (Array.isArray(S.body) ? S.body : []).filter((x) => x && +x.kg > 0).slice().sort((a, b) => a.t - b.t);
   const incOf = (key) => +(S.inc && S.inc[key]) || 2.5;
   const roundTo = (x, i) => Math.round(x / i) * i;
+  const orderedEx = (sid) => (sess2(sid) || { ex: [] }).ex;
+  const DAYN = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
+  const dow = (t) => (new Date(t).getDay() + 6) % 7;
+  const dayAt = (k) => {
+    const d = /* @__PURE__ */ new Date();
+    return +new Date(d.getFullYear(), d.getMonth(), d.getDate() + k, 12);
+  };
+  const defDays = (n) => ({ 3: [1, 0, 1, 0, 1, 0, 0], 4: [1, 1, 0, 1, 1, 0, 0], 5: [1, 1, 0, 1, 1, 1, 0], 6: [1, 1, 1, 1, 1, 1, 0], 7: [1, 1, 1, 1, 1, 1, 1] })[n] || [1, 0, 1, 0, 1, 0, 0];
+  const hasS = (id) => SESS.some((x) => x.id === id);
+  const whenTxt = (t) => {
+    const k = Math.round((t - dayAt(0)) / DAY);
+    return k === 0 ? "aujourd\u2019hui" : k === 1 ? "demain" : k < 7 ? DAYN[dow(t)].toLowerCase() : dlong(t);
+  };
   const atTop = (sets, n, top) => !!sets && sets.length >= n && sets.every((x) => (+x.reps || 0) >= top);
   let PK = null;
   const nrm = (x) => {
@@ -2009,6 +2560,27 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
     return x.replace(/[^a-z0-9]+/g, " ").trim();
   };
   let ED = null;
+  const fmtOf = (e) => e.lp ? e.lp.sets + " \xD7 " + e.lp.reps : e.sets + " \xD7 " + rr(e.reps[0], e.reps[1]) + (e.lest ? ", lest" : "");
+  const restTxt = (r) => r ? "repos " + dur(r) : "sans repos";
+  let NP = null, DC = null;
+  const solo = () => {
+    try {
+      return !!navigator.standalone || matchMedia("(display-mode: standalone)").matches;
+    } catch (e) {
+      return false;
+    }
+  };
+  const isIos = () => /iPhone|iPad|iPod/.test(navigator.userAgent || "");
+  let ES = null, EX = null;
+  const modeHelp = (lp) => lp ? "La charge monte \xE0 chaque fois que tu r\xE9ussis toutes tes s\xE9ries. Pour les gros mouvements." : "Tu gardes la charge et tu montes les reps. En haut de la fourchette partout, tu augmentes la charge.";
+  const b64e = (t) => btoa(unescape(encodeURIComponent(t))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  const b64d = (t) => decodeURIComponent(escape(atob(t.replace(/-/g, "+").replace(/_/g, "/"))));
+  const sum = (t) => {
+    let h = 0;
+    for (let i = 0; i < t.length; i++) h = h * 31 + t.charCodeAt(i) | 0;
+    return String(h);
+  };
+  let CAL = 0;
   const ro = window.ResizeObserver ? new ResizeObserver((es) => {
     for (const en of es) drawChart2(en.target);
   }) : null;
@@ -2087,7 +2659,7 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
       toast2(nt ? "Tour termin\xE9, nouveau tour lanc\xE9" : SESS[k].name + " pass\xE9e pour ce tour");
     } else if (a === "manual") {
       const k = +D("i");
-      S.last = k;
+      S.lastSid = SESS[k].id;
       const nt = markTour2(SESS[k].id, "manual");
       sel = null;
       touch2();
@@ -2130,6 +2702,209 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
       S.draft.ex[ei].sets.pop();
       touch2();
       reCard2(ei);
+    } else if (a === "tpl") tplSheet2(fromTpl2(TPL.find((t) => t.id === D("id"))));
+    else if (a === "adopt") adoptProg2();
+    else if (a === "refuse") {
+      if (NP && NP._code) S.seen = S.seen.concat(NP._code).slice(-30);
+      NP = null;
+      touch2();
+      closeSheet2();
+    } else if (a === "dchip") {
+      const k = +D("d");
+      DC[k] = DC[k] ? 0 : 1;
+      daysSheet2();
+    } else if (a === "dayok") {
+      if (!DC.some(Boolean)) return toast2("Choisis au moins un jour");
+      P.days = DC.slice();
+      touch2();
+      closeSheet2();
+      render2();
+      toast2("Jours enregistr\xE9s");
+    } else if (a === "progs") progsSheet2();
+    else if (a === "useprog") {
+      if (S.draft) return toast2("Termine d\u2019abord ta s\xE9ance en cours");
+      closeSheet2();
+      activate2(D("id"));
+      toast2(P.name + " activ\xE9");
+    } else if (a === "scratch") {
+      if (S.draft) return toast2("Termine d\u2019abord ta s\xE9ance en cours");
+      const n = S.programs.length + 1, p = { id: nid("p"), name: n > 1 ? "Mon programme " + n : "Mon programme", days: null, ses: [{ id: nid("s"), name: "S\xE9ance 1", sub: "", ex: [] }] };
+      S.programs.push(p);
+      closeSheet2();
+      activate2(p.id);
+      ES = p.ses[0].id;
+      view = "edit";
+      render2();
+      window.scrollTo(0, 0);
+    } else if (a === "pasteprog") sheet2('<h2>Programme re\xE7u</h2><p class="sub">Colle ici le lien qu\u2019on t\u2019a envoy\xE9.</p><textarea id="ptxt"></textarea><button class="btn" data-act="readprog">Voir le programme</button><button class="ghost wide-b" data-act="close">Annuler</button>');
+    else if (a === "readprog") {
+      try {
+        const r = readProg2(document.getElementById("ptxt").value);
+        tplSheet2(r.p, { sub: "Programme re\xE7u, " + r.p.ses.length + " s\xE9ance" + (r.p.ses.length > 1 ? "s" : "") + "." });
+      } catch (err) {
+        toast2("Lien illisible");
+      }
+    } else if (a === "shareprog") {
+      if (SESS.length) shareProg2();
+      else toast2("Ajoute d\u2019abord une s\xE9ance");
+    } else if (a === "sharego") {
+      try {
+        navigator.share({ title: P.name, url: document.getElementById("plink").value }).catch(() => {
+        });
+      } catch (err) {
+        toast2("Partage impossible");
+      }
+    } else if (a === "sharecopy") {
+      const t = document.getElementById("plink"), fb = () => {
+        t.focus();
+        t.select();
+        toast2("S\xE9lectionne et copie le lien");
+      };
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t.value).then(() => toast2("Lien copi\xE9"), fb);
+        else fb();
+      } catch (err) {
+        fb();
+      }
+    } else if (a === "dupprog") {
+      const p = clone(P);
+      p.id = nid("p");
+      p.name = (P.name + " (copie)").slice(0, 30);
+      p.ses.forEach((x) => {
+        const q = nid("s");
+        x.ex.forEach((e2) => {
+          if (e2.lp) e2.lp.start = lpNext2(x.id, e2).kg;
+        });
+        if (p.days) p.days = p.days.map((v) => v === x.id ? q : v);
+        x.id = q;
+      });
+      S.programs.push(p);
+      touch2();
+      toast2("Copie ajout\xE9e \xE0 tes programmes");
+    } else if (a === "delprog") {
+      if (S.draft) return toast2("Termine d\u2019abord ta s\xE9ance en cours");
+      sheet2("<h2>Supprimer " + esc(P.name) + ' ?</h2><p class="sub">Les s\xE9ances du programme disparaissent. Ton historique et tes courbes restent.</p><button class="danger wide-b" data-act="delproggo">Supprimer</button><button class="ghost wide-b" data-act="close">Annuler</button>');
+    } else if (a === "delproggo") {
+      const id = P.id;
+      closeSheet2();
+      P = null;
+      S.programs = S.programs.filter((p) => p.id !== id);
+      activate2(S.programs.length ? S.programs[0].id : null);
+      toast2("Programme supprim\xE9");
+    } else if (a === "addses") {
+      const x = { id: nid("s"), name: "S\xE9ance " + (SESS.length + 1), sub: "", ex: [] };
+      SESS.push(x);
+      touch2();
+      ES = x.id;
+      view = "edit";
+      render2();
+      window.scrollTo(0, 0);
+    } else if (a === "edit") {
+      ES = D("id");
+      view = "edit";
+      render2();
+      window.scrollTo(0, 0);
+    } else if (a === "exo") {
+      if (!locked2(ES)) exoSheet2(+D("e"));
+    } else if (a === "exadd") {
+      if (!locked2(ES)) {
+        if (sess2(ES).ex.length >= 20) return toast2("20 exercices maximum");
+        pickSheet2({ t: "p" });
+      }
+    } else if (a === "exrep") pickSheet2({ t: "r", i: EX.i });
+    else if (a === "exosave") exoSave2();
+    else if (a === "exdel") {
+      sess2(ES).ex.splice(EX.i, 1);
+      touch2();
+      closeSheet2();
+      render2();
+      toast2("Exercice retir\xE9");
+    } else if (a === "exup" || a === "exdown") {
+      if (!locked2(ES)) {
+        const x = sess2(ES).ex, i = +D("e"), j = i + (a === "exup" ? -1 : 1), t = x[i];
+        x[i] = x[j];
+        x[j] = t;
+        touch2();
+        render2();
+      }
+    } else if (a === "sesup" || a === "sesdown") {
+      const i = SESS.findIndex((x) => x.id === ES), j = i + (a === "sesup" ? -1 : 1), t = SESS[i];
+      SESS[i] = SESS[j];
+      SESS[j] = t;
+      sel = null;
+      touch2();
+      render2();
+      toast2(t.name + " en position " + (j + 1));
+    } else if (a === "sesdup") {
+      const o = sess2(ES), x = clone(o);
+      x.id = nid("s");
+      x.name = (o.name + " bis").slice(0, 24);
+      delete x.short;
+      x.ex.forEach((e2) => {
+        if (e2.lp) e2.lp.start = lpNext2(o.id, e2).kg;
+      });
+      SESS.splice(SESS.indexOf(o) + 1, 0, x);
+      touch2();
+      ES = x.id;
+      render2();
+      window.scrollTo(0, 0);
+      toast2("S\xE9ance dupliqu\xE9e");
+    } else if (a === "sesdel") {
+      if (!locked2(ES)) sheet2("<h2>Supprimer " + esc(sess2(ES).name) + ' ?</h2><p class="sub">Elle sort du programme. Les fois o\xF9 tu l\u2019as faite restent dans l\u2019historique.</p><button class="danger wide-b" data-act="sesdelgo">Supprimer</button><button class="ghost wide-b" data-act="close">Annuler</button>');
+    } else if (a === "sesdelgo") {
+      const i = SESS.findIndex((x) => x.id === ES);
+      W.forEach((w) => {
+        if (w.sid === ES && !w.name) w.name = SESS[i].name;
+      });
+      SESS.splice(i, 1);
+      if (S.lastSid === ES) S.lastSid = i > 0 ? SESS[i - 1].id : null;
+      delete S.tour.marks[ES];
+      if (P.days) P.days = P.days.map((v) => v === ES ? 1 : v);
+      mDel2("S:" + ES).catch(() => {
+      });
+      dropMed2("S:" + ES);
+      sel = null;
+      touch2();
+      closeSheet2();
+      view = "plan";
+      render2();
+      window.scrollTo(0, 0);
+      toast2("S\xE9ance supprim\xE9e");
+    } else if (a === "day") daySheet2(D("iso"));
+    else if (a === "overset") {
+      const iso = D("iso"), v = D("v");
+      Object.keys(S.over).forEach((k) => {
+        if (k < isoDay(Date.now() - 7 * DAY)) delete S.over[k];
+      });
+      if (v === "") delete S.over[iso];
+      else S.over[iso] = v === "0" ? 0 : v === "1" ? 1 : v;
+      sel = null;
+      touch2();
+      closeSheet2();
+      render2();
+      toast2(v === "" ? "Planning remis" : v === "0" ? "Jour de repos not\xE9" : "Jour modifi\xE9");
+    } else if (a === "tools") toolSheet2(+D("e"));
+    else if (a === "pin") {
+      const id = D("id"), i = S.track.indexOf(id);
+      if (i >= 0) S.track.splice(i, 1);
+      else S.track.push(id);
+      touch2();
+      closeSheet2();
+      render2();
+      toast2(i >= 0 ? "Courbe retir\xE9e" : "Courbe ajout\xE9e dans Progr\xE8s");
+    } else if (a === "calp") {
+      CAL--;
+      render2();
+    } else if (a === "caln") {
+      if (CAL < 0) CAL++;
+      render2();
+    } else if (a === "hist1") {
+      openW = D("id");
+      closeSheet2();
+      view = "hist";
+      render2();
+      const el = document.getElementById("h-" + openW);
+      if (el) el.scrollIntoView({ block: "start" });
     } else if (a === "swap") pickSheet2({ t: "d", i: +D("e") });
     else if (a === "swapback") swapBack2(+D("e"));
     else if (a === "addex") pickSheet2({ t: "n" });
@@ -2203,10 +2978,13 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
       touch2();
       render2();
       toast2("Pes\xE9e supprim\xE9e");
-    } else if (a === "resetorder") {
-      S.order = {};
+    } else if (a === "plate") {
+      const v = +D("v"), i = S.plates.indexOf(v);
+      if (i >= 0) {
+        if (S.plates.length > 1) S.plates.splice(i, 1);
+      } else S.plates.push(v);
       touch2();
-      toast2("Ordre d\u2019origine r\xE9tabli");
+      render2();
     } else if (a === "fixlp") {
       const k = D("k"), n = D("n"), cur = lpNext2(k.split(".")[0], exDef(k.split(".")[0], k.split(".")[1])).kg;
       sheet2("<h2>Corriger : " + esc(n) + '</h2><p class="sub">Nouvelle charge de d\xE9part. Le compteur d\u2019\xE9checs repart \xE0 z\xE9ro.</p><div class="inl"><input id="fix-kg" inputmode="decimal" value="' + fk(cur) + '" aria-label="Charge"><span>kg</span></div><button class="btn" data-act="fixgo" data-k="' + esc(k) + '">Enregistrer</button><button class="ghost wide-b" data-act="close">Annuler</button>');
@@ -2253,10 +3031,9 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
       try {
         const j = JSON.parse(document.getElementById("data").value);
         if (!j || !j.state || !Array.isArray(j.workouts)) throw 0;
-        S = Object.assign(def(), j.state);
         W = j.workouts.filter((w) => w && w.id && Array.isArray(w.ex));
         W.sort((x, y) => x.ts - y.ts);
-        sanitize2();
+        adopt2(j.state);
         touch2();
         view = "home";
         render2();
@@ -2270,6 +3047,7 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
       S = def();
       W = [];
       rest = null;
+      sanitize2();
       touch2();
       view = "home";
       render2();
@@ -2281,6 +3059,11 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
     const row = i.closest && i.closest(".set");
     if (row && S.draft) {
       S.draft.ex[+row.getAttribute("data-e")].sets[+row.getAttribute("data-s")][i.getAttribute("data-f")] = i.value;
+      touch2();
+      return;
+    }
+    if (i.id === "wnote" && S.draft) {
+      S.draft.note = i.value;
       touch2();
       return;
     }
@@ -2297,7 +3080,49 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
   });
   document.addEventListener("change", (e) => {
     const i = e.target;
-    if (i.getAttribute("data-inc")) {
+    if (i.getAttribute("data-day")) {
+      const v = i.value;
+      P.days[+i.getAttribute("data-day")] = v === "0" ? 0 : v === "1" ? 1 : v;
+      touch2();
+      toast2("Jour enregistr\xE9");
+    } else if (i.id === "usedays") {
+      if (i.checked) {
+        P.days = P.days0 || defDays(SESS.length);
+        delete P.days0;
+      } else {
+        P.days0 = P.days;
+        P.days = null;
+      }
+      sel = null;
+      touch2();
+      render2();
+    } else if (i.getAttribute("data-pname")) {
+      const v = i.value.trim();
+      if (v) {
+        P.name = v.slice(0, 30);
+        touch2();
+        render2();
+        toast2("Programme renomm\xE9");
+      } else i.value = P.name;
+    } else if (i.getAttribute("data-sname")) {
+      const x = sess2(ES), v = i.value.trim();
+      if (v) {
+        x.name = v.slice(0, 24);
+        delete x.short;
+        touch2();
+        render2();
+        toast2("S\xE9ance renomm\xE9e");
+      } else i.value = x.name;
+    } else if (i.id === "pe-mode") {
+      const lp = i.value === "lp";
+      document.getElementById("pe-dp").hidden = lp;
+      document.getElementById("pe-lp").hidden = !lp;
+      document.getElementById("pe-help").textContent = modeHelp(lp);
+    } else if (i.id === "barkg") {
+      S.bar = +i.value;
+      touch2();
+      toast2("Barre enregistr\xE9e");
+    } else if (i.getAttribute("data-inc")) {
       S.inc[i.getAttribute("data-inc")] = +i.value;
       touch2();
       render2();
@@ -2337,7 +3162,11 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
       toast2(S.deload ? "Mode deload activ\xE9" : "Mode deload d\xE9sactiv\xE9");
     } else if (i.getAttribute("data-goal")) {
       const v = pn(i.value);
-      if (v > 20) {
+      if (i.value.trim() === "") {
+        S.goal = null;
+        touch2();
+        render2();
+      } else if (v > 20) {
         S.goal = v;
         touch2();
         render2();
@@ -2352,6 +3181,8 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
   loadLocal2();
   render2();
   loadMedia();
+  hashProg2();
+  window.addEventListener("hashchange", hashProg2);
   checkVersion2();
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) checkVersion2();
