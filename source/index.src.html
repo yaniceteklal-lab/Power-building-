@@ -747,6 +747,12 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
       S.v = 6;
     }
     S.programs = S.programs.filter((p) => p && p.id && Array.isArray(p.ses));
+    if (!S.mig || typeof S.mig !== "object") S.mig = {};
+    if (!S.mig.latpull && !(S.draft && S.draft.sid === "UA")) {
+      const pr = S.programs.find((p) => p.id === "street"), ua = pr && pr.ses.find((x) => x.id === "UA"), k = ua ? ua.ex.findIndex((e) => e.id === "pullup") : -1;
+      if (k >= 0 && !ua.ex.some((e) => e.id === "latpull")) ua.ex[k] = { id: "latpull", name: "Lat pulldown", sets: 3, reps: [8, 12], rest: 120, mu: ["dos"] };
+      S.mig.latpull = 1;
+    }
     if (!Array.isArray(S.track)) S.track = [];
     if (!S.over || typeof S.over !== "object") S.over = {};
     if (!Array.isArray(S.seen)) S.seen = [];
@@ -909,8 +915,14 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
     return null;
   }, lastAcc = function(sid, id) {
     if (SESS.filter((x) => x.ex.some((e) => e.id === id)).length !== 1) return lastW(sid, id);
-    const l = lastAny(id);
+    const l = lastOne(sid, id);
     return l ? l.e.sets : null;
+  }, lastOne = function(sid, id) {
+    for (let i = W.length - 1; i >= 0; i--) {
+      const w = W[i], e = w.ex.find((x) => x.id === id && x.sets.length && (x.alt || w.sid === sid));
+      if (e) return { w, e };
+    }
+    return lastAny(id);
   }, lastAny = function(id) {
     const pref = LPIDS.indexOf(id) >= 0;
     let any = null;
@@ -1274,7 +1286,7 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
   }, trackRow = function(id) {
     const at = SESS.filter((x) => x.ex.some((e) => e.id === id && !e.lp));
     if (at.length !== 1) return "";
-    const ex = exDef(at[0].id, id), l = lastAny(id), kg = l ? Math.max.apply(null, l.e.sets.map((x) => +x.kg || 0)) : 0, up = l && atTop(l.e.sets, ex.sets, ex.reps[1]);
+    const ex = exDef(at[0].id, id), l = lastOne(at[0].id, id), kg = l ? Math.max.apply(null, l.e.sets.map((x) => +x.kg || 0)) : 0, up = l && atTop(l.e.sets, ex.sets, ex.reps[1]);
     return '<button class="lr" data-act="xs" data-id="' + esc(id) + '"><span class="nm"><b>' + esc(ex.name) + "</b><small>" + esc(shortOf(at[0].id)) + ", " + ex.sets + " × " + rr(ex.reps[0], ex.reps[1]) + '</small></span><span class="ld"><b>' + (kg > 0 ? (ex.lest ? "+" : "") + fk(kg) : l && ex.lest ? "+0" : "–") + '</b><span class="st">' + (l && (kg > 0 || ex.lest) ? up ? "Monte la charge" : "Vise une rep de plus" : "Note ta charge à la prochaine") + "</span></span></button>";
   }, tourActs = function(i, iso) {
     const s = SESS[i], m = S.tour.marks[s.id];
@@ -2007,7 +2019,7 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
     { id: "UA", img: "bench", short: "Upper A", name: "Upper A", sub: "Bench lourd · tractions · dips", ex: [
       { id: "cablerow", name: "Rowing poulie", sets: 3, reps: [8, 12], rest: 120, mu: ["dos"] },
       { id: "bench", name: "Bench lourd", lp: { sets: 3, reps: 3, start: 87.5 }, rest: 240, mu: ["pecs"], note: "RPE 9 max sauf la dernière série" },
-      { id: "pullup", name: "Tractions lestées (léger)", sets: 3, reps: [8, 10], rest: 150, lest: 1, mu: ["dos"] },
+      { id: "latpull", name: "Lat pulldown", sets: 3, reps: [8, 12], rest: 120, mu: ["dos"] },
       { id: "dips", name: "Dips lestés", sets: 3, reps: [5, 8], rest: 180, lest: 1, mu: ["pecs", "triceps"], note: "Bras parallèle au sol au plus bas" },
       { id: "pullover", name: "Pullover poulie", sets: 2, reps: [10, 15], rest: 90, mu: ["dos"] },
       { id: "smithinc", name: "Développé incliné Smith machine", sets: 3, reps: [8, 10], rest: 120, mu: ["pecs"] }
@@ -2664,7 +2676,7 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
     ["tbar", "Rowing T-bar", "dos", 3, 8, 12, 120, 0, ""],
     ["pullup", "Tractions lestées", "dos", 3, 5, 8, 180, 1, "pull up"],
     ["chin", "Tractions supination lestées", "dos", 3, 5, 8, 180, 1, "chin up"],
-    ["latpull", "Tirage vertical", "dos", 3, 8, 12, 120, 0, "lat pulldown tirage poitrine"],
+    ["latpull", "Lat pulldown", "dos", 3, 8, 12, 120, 0, "tirage vertical poitrine poulie haute"],
     ["pullover", "Pullover poulie", "dos", 2, 10, 15, 90, 0, ""],
     ["shrug", "Shrugs", "dos", 3, 8, 12, 90, 0, "haussements trapèzes"],
     ["strict", "Strict press", "epaules", 3, 5, 8, 150, 0, "développé militaire overhead"],
@@ -2731,7 +2743,7 @@ textarea{min-height:90px;margin-top:10px;font-size:14px}
     ] },
     { id: "street", name: "Powerbuilding Street", desc: "5 séances, force au squat, bench et deadlift plus du volume. Pour quelqu’un d’entraîné.", days: [1, 1, 0, 1, 1, 1, 0] }
   ];
-  const KEY = "pbstreet-v1", DAY = 864e5, VERSION = "2026-12-24-1";
+  const KEY = "pbstreet-v1", DAY = 864e5, VERSION = "2026-12-29-1";
   let newVer = null;
   const def = () => ({ v: 6, programs: [], prog: null, track: [], over: {}, seen: [], bar: 20, plates: [20, 15, 10, 5, 2.5, 1.25], custom: {}, tour: { n: 1, marks: {} }, lpStart: {}, inc: {}, deload: false, phfx: true, phed: false, draft: null, body: [], goal: null, updatedAt: 0 });
   let S = def(), W = [], view = "home", openW = null, rest = null, restI = null, lastCalc = 0, sel = null;
